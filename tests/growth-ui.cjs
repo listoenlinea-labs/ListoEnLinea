@@ -93,6 +93,48 @@ const { chromium } = require('playwright');
         const box=await hero.locator('.carousel-item.active '+selector).boundingBox();
         assert(box&&box.x>=-1&&box.x+box.width<=width+1,'hero content fits '+width);
       }
+      if(width<768){
+        assert(hb.height>=height-2,'hero fills mobile viewport');
+        const badge=await launcher.locator('span').boundingBox();
+        const head=await page.locator('#header').boundingBox();
+        assert(badge && badge.y>=head.y && badge.y+badge.height<=head.y+head.height,'AI badge fits header');
+        const columns=selector=>page.locator(selector).evaluate(e=>getComputedStyle(e).gridTemplateColumns.split(' ').length);
+        assert.equal(await columns('#explore .studio-paths'),2);
+        assert.equal(await columns('#mission-vision>.container>.row'),2);
+        assert.equal(await columns('#features .benefit-list'),2);
+        assert.equal(await columns('#stats .row'),2);
+        for(const selector of ['#portfolio .solution-grid','#services>.container>.row','#clients .sector-grid']){
+          assert.equal(await columns(selector),width<360?2:3);
+        }
+        assert.equal(await page.locator('#pricing .plan-disclosure[open]').count(),0);
+        const plan=page.locator('#pricing .plan-disclosure').first();
+        await plan.locator('summary').click();
+        assert(await plan.locator('.plan-features').isVisible());
+        await plan.locator('summary').click();
+        const question=page.locator('#faq .commercial-question').first();
+        assert.equal(await question.getAttribute('open'),null);
+        await question.locator('summary').click();
+        assert(await question.locator('.commercial-answer').isVisible());
+        const rail=page.locator('#project-rail');
+        await rail.scrollIntoViewIfNeeded();
+        await page.mouse.move(0,0);
+        await page.waitForFunction(()=>document.querySelector('#project-rail').scrollLeft>8,{},{timeout:8000});
+        const railToggle=page.locator('.project-rail-toggle');
+        await railToggle.click();
+        const held=await rail.evaluate(e=>e.scrollLeft);
+        await page.waitForTimeout(350);
+        assert(Math.abs(await rail.evaluate(e=>e.scrollLeft)-held)<2,'project rail pauses');
+        await railToggle.click();
+        await rail.evaluate(e=>e.dispatchEvent(new PointerEvent('pointerdown',{pointerType:'touch',bubbles:true})));
+        const touched=await rail.evaluate(e=>e.scrollLeft);
+        await page.waitForTimeout(350);
+        assert(Math.abs(await rail.evaluate(e=>e.scrollLeft)-touched)<2,'touch holds project rail');
+        await page.evaluate(()=>window.dispatchEvent(new PointerEvent('pointerup',{pointerType:'touch'})));
+        assert.equal(await rail.locator('.project-card').count(),3);
+        assert.equal(await rail.locator('.project-details-button').count(),3);
+        assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'no horizontal page overflow');
+        await page.evaluate(()=>window.scrollTo({top:0,behavior:'instant'}));
+      }
       const play=hero.locator('.hero-play');
       const film=hero.locator('#hero-film');
       await play.click();
