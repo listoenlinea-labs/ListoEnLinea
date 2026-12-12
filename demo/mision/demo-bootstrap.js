@@ -486,7 +486,7 @@ function handle(uri,method,body,query){
  const validClubDate=value=>/^\d{4}-\d{2}-\d{2}$/.test(String(value||''))&&
    !Number.isNaN(Date.parse(String(value)+'T12:00:00Z'))&&
    new Date(String(value)+'T12:00:00Z').toISOString().slice(0,10)===value;
- if(uri==='/casa-club/fechas'&&method==='GET'){
+ if(['/casa-club/fechas','/casa-club/publico/fechas'].includes(uri)&&method==='GET'){
   const desde=validClubDate(query.get('desde'))?query.get('desde'):clubToday();
   const hasta=validClubDate(query.get('hasta'))?query.get('hasta'):'9999-12-31';
   if(hasta<desde)return {ok:false,message:'Rango de fechas inválido'};
@@ -514,14 +514,15 @@ function handle(uri,method,body,query){
   }
   if(state.reservas.some(r=>r.fecha===fecha&&activeClub(r)))
    return {ok:false,message:'Esta fecha ya está ocupada o pendiente de aprobación'};
+  const direct=body.reservaDirecta===true;
   const entry={id:++state.lastId,usuarioId:admin.id,casaId:c.id,fecha,fechaBloqueada:fecha,
    solicitante:String(body.solicitante||c.nombre),telefono:String(body.telefono||c.telefono),
    correo:String(body.correo||c.correo),propietario:Boolean(body.propietario),
-   motivo:String(body.motivo||'Evento de demostración'),estatus:'PENDIENTE',
+   motivo:String(body.motivo||'Evento de demostración'),estatus:direct?'APROBADA':'PENDIENTE',
    pagado:false,cuotaRecuperacion:0,depositoGarantia:0,limpieza:0,
    garantiaDevuelta:false,fechaLimitePago:null,notas:''};
   state.reservas.push(entry);save();
-  return ok({id:entry.id,fecha},{message:'Solicitud ficticia registrada: fecha apartada hasta revisión de Administración.'});
+  return ok({id:entry.id,fecha,estatus:entry.estatus},{message:direct?'Reserva ficticia confirmada; pago pendiente.':'Solicitud ficticia registrada: fecha apartada hasta revisión de Administración.'});
  }
  if(uri.startsWith('/casa-club/reservas/')&&uri.endsWith('/cancelar')&&method==='PATCH'){
   const row=state.reservas.find(r=>r.id===Number(parts[2]));
