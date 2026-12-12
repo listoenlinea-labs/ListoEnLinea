@@ -107,7 +107,7 @@
       e.preventDefault();
       window.scrollTo({
         top: 0,
-        behavior: 'smooth'
+        behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth'
       });
     });
   }
@@ -121,8 +121,8 @@
   function aosInit() {
     if (typeof AOS !== 'undefined') {
       AOS.init({
-        duration: 600,
-        easing: 'ease-in-out',
+        duration: 460,
+        easing: 'ease-out',
         once: true,
         mirror: false
       });
@@ -144,7 +144,7 @@
   if (document.body.classList.contains('index-page') &&
       'IntersectionObserver' in window &&
       !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-    const selector = '[data-le-reveal], #portfolio .solution-card, #pricing .commercial-plan, #recent-posts .thinking-card, #faq .commercial-question, #faq .faq-support';
+    const selector = '[data-le-reveal], #about .bg-white, #mission-vision .bg-white, #services .service-item, #portfolio .solution-card, #pricing .commercial-plan, #recent-posts .thinking-card, #faq .commercial-question, #faq .faq-support';
     const items = Array.from(document.querySelectorAll(selector)).filter(el =>
       !el.closest('[data-aos]'));
     const reveal = new IntersectionObserver((entries, observer) => {
@@ -164,7 +164,7 @@
    */
   document.querySelectorAll('.carousel-indicators').forEach((carouselIndicator) => {
     const carousel = carouselIndicator.closest('.carousel');
-    if (!carousel) return;
+    if (!carousel || carousel.classList.contains('le-static-indicators') || carousel.id === 'hero-carousel' && carousel.querySelector('.hero-play')) return;
 
     const items = carousel.querySelectorAll('.carousel-item');
     if (!items.length) return;
@@ -183,6 +183,41 @@
       `;
     });
   });
+
+  // Explicit opt-in to auto-rotation. Manual controls work without autoplay.
+  const homeHero = document.querySelector('.index-page #hero-carousel');
+  const heroPlay = homeHero?.querySelector('.hero-play');
+  if (homeHero && heroPlay && window.bootstrap?.Carousel) {
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const carousel = bootstrap.Carousel.getOrCreateInstance(homeHero, { ride: false, pause: false, interval: 8000 });
+    let playing = false;
+    const stop = () => {
+      carousel.pause();
+      playing = false;
+      heroPlay.setAttribute('aria-label', 'Reproducir carrusel');
+      heroPlay.title = 'Reproducir carrusel';
+      heroPlay.firstElementChild.className = 'bi bi-play-fill';
+    };
+    heroPlay.addEventListener('click', () => {
+      if (playing || reduced.matches) { stop(); return; }
+      playing = true;
+      heroPlay.setAttribute('aria-label', 'Pausar carrusel');
+      heroPlay.title = 'Pausar carrusel';
+      heroPlay.firstElementChild.className = 'bi bi-pause-fill';
+      carousel.cycle();
+    });
+    homeHero.addEventListener('focusin', event => { if (event.target !== heroPlay) stop(); });
+    homeHero.addEventListener('pointerenter', stop);
+    homeHero.querySelectorAll('[data-bs-slide], [data-bs-slide-to]').forEach(el => el.addEventListener('click', stop));
+    document.addEventListener('visibilitychange', () => { if (document.hidden) stop(); });
+    reduced.addEventListener('change', () => { if (reduced.matches) stop(); });
+    if ('IntersectionObserver' in window) {
+      const offscreen = new IntersectionObserver(entries => {
+        if (entries.some(entry => !entry.isIntersecting)) stop();
+      });
+      offscreen.observe(homeHero);
+    }
+  }
 
   /**
    * Initiate glightbox
@@ -306,7 +341,7 @@
           let scrollMarginTop = getComputedStyle(section).scrollMarginTop;
           window.scrollTo({
             top: section.offsetTop - parseInt(scrollMarginTop),
-            behavior: 'smooth'
+            behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth'
           });
         }, 100);
       }
