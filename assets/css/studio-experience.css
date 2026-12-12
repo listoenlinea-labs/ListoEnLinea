@@ -482,3 +482,107 @@
 
 /* Keep the presentation controls independent of mobile full-height hero rules. */
 @media(max-width:767.98px){.index-page #hero.le-film-open {height:100svh;min-height:100svh;}}
+
+/* A full visible viewport, including the space behind the fixed header.
+   Natural growth is intentional for zoom, short landscape viewports and larger text. */
+.index-page #hero.le-premium-hero:not(.le-film-open) {
+  box-sizing:border-box;min-height:100vh;min-height:100svh;min-height:100dvh;height:auto;
+  padding-top:var(--le-header-height,84px);padding-bottom:clamp(12px,2vh,22px);
+  display:flex;flex-direction:column;
+}
+.index-page #hero:not(.le-film-open) #hero-carousel {
+  flex:1 0 auto;display:grid;grid-template-rows:minmax(auto,1fr) auto;align-items:center;
+}
+.index-page #hero:not(.le-film-open) .carousel-inner {align-self:center;}
+.index-page #hero:not(.le-film-open) .hero-stage {min-height:0;}
+.index-page #hero:not(.le-film-open) .hero-controls {align-self:end;margin:8px auto 0;}
+@media(min-width:992px){
+ .index-page #hero:not(.le-film-open) .hero-stage {padding-block:10px;}
+ .index-page #hero:not(.le-film-open) .hero-visual {max-width:min(540px,calc(max(180px,100dvh - var(--le-header-height,84px) - 100px)*540/440));}
+}
+@media(max-width:767.98px){
+ .index-page #hero.le-premium-hero:not(.le-film-open) {padding-bottom:12px;}
+ .index-page #hero:not(.le-film-open) .hero-stage {padding-block:5px;gap:7px;}
+ .index-page #hero:not(.le-film-open) .hero-visual {max-width:min(320px,calc(100dvh * .37));}
+}
+@media(max-width:767.98px) and (max-height:700px){
+ .index-page #hero:not(.le-film-open) .hero-stage {gap:4px;padding-block:3px;}
+ .index-page #hero:not(.le-film-open) .hero-visual {max-width:min(220px,calc(100dvh * .29));}
+ .index-page #hero:not(.le-film-open) .hero-controls {margin-top:3px;}
+}
+@media(max-width:767.98px) and (max-height:650px){
+ .index-page #hero:not(.le-film-open) h2 {font-size:clamp(22px,6.5vw,29px);margin:6px 0;}
+ .index-page #hero:not(.le-film-open) p {margin-bottom:7px;}
+ .index-page #hero:not(.le-film-open) .hero-caption {margin-top:5px;}
+}
+
+/* Collaboration: a connected, numbered timeline rather than three isolated boxes.
+   On small screens the whole card remains readable and is natively swipeable. */
+.index-page #pricing .plan-timeline-hint {display:none;}
+.index-page #pricing .plan-timeline {
+  --timeline-gap:clamp(10px,2vw,22px);
+  display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--timeline-gap);
+  padding-top:46px;align-items:stretch;
+}
+.index-page #pricing .plan-timeline .commercial-plan {position:relative;overflow:visible;transform:none;}
+.index-page #pricing .plan-timeline .commercial-plan:hover {transform:none;}
+.index-page #pricing .plan-timeline-track {
+  position:absolute;top:-46px;left:0;width:100%;height:40px;display:grid;place-items:center;
+  pointer-events:none;
+}
+.index-page #pricing .plan-timeline-track::before {
+  content:"";position:absolute;top:19px;left:50%;width:calc(100% + var(--timeline-gap) + 2px);height:2px;
+  background:#9fcbd5;transform-origin:left center;
+}
+.index-page #pricing .commercial-plan:last-child .plan-timeline-track::before {display:none;}
+.index-page #pricing .plan-timeline-track span {
+  display:grid;place-items:center;width:34px;height:34px;border-radius:50%;
+  background:#e6f4f6;color:#096b80;border:1px solid #9fcbd5;position:relative;z-index:1;font-size:12px;font-weight:750;
+}
+.index-page #pricing .commercial-plan--featured .plan-timeline-track span {background:#087e9c;color:#fff;border-color:#087e9c;}
+.index-page #pricing .plan-timeline:focus-visible {outline:2px solid #08738d;outline-offset:-2px;}
+@keyframes le-timeline-line {from{transform:scaleX(0)}to{transform:scaleX(1)}}
+@keyframes le-timeline-node {0%{opacity:.55;transform:scale(.72)}70%{opacity:1;transform:scale(1.08)}100%{opacity:1;transform:scale(1)}}
+@media(prefers-reduced-motion:no-preference){
+ .index-page #pricing .plan-timeline.is-timeline-entering .plan-timeline-track::before {animation:le-timeline-line .7s cubic-bezier(.2,.7,.3,1) both;}
+ .index-page #pricing .plan-timeline.is-timeline-entering .plan-timeline-track span {animation:le-timeline-node .45s ease-out both;}
+ .index-page #pricing .plan-timeline.is-timeline-entering .commercial-plan:nth-child(2) .plan-timeline-track::before,
+ .index-page #pricing .plan-timeline.is-timeline-entering .commercial-plan:nth-child(2) .plan-timeline-track span {animation-delay:.22s;}
+ .index-page #pricing .plan-timeline.is-timeline-entering .commercial-plan:nth-child(3) .plan-timeline-track span {animation-delay:.44s;}
+}
+.index-page #about .about-card-label {display:flex;align-items:center;gap:9px;margin-bottom:12px;color:#19384c;}
+.index-page #about .about-card-label i {display:grid;place-items:center;width:36px;height:36px;border-radius:10px;background:#e1f1f5;color:#08738d;flex:none;font-size:18px;}
+.index-page #about .about-card-label h3 {font-size:20px;line-height:1.3;font-weight:700;margin:0;}
+@media(max-width:767.98px){
+ .index-page #explore .studio-proof {display:none;}
+ .index-page #pricing .plan-timeline-hint {display:flex;align-items:center;gap:7px;font-size:12px;color:#526975;margin:0 0 6px;}
+ .index-page #pricing .plan-timeline {
+   --timeline-gap:10px;grid-template-columns:repeat(3,minmax(0,80%));
+   overflow-x:auto;overflow-y:hidden;scroll-snap-type:x proximity;overscroll-behavior-x:contain;
+   padding:46px 2px 10px;scroll-padding-inline:2px;scrollbar-width:thin;scrollbar-color:#9abcc9 transparent;
+   align-items:start;
+ }
+ .index-page #pricing .plan-timeline .commercial-plan {scroll-snap-align:start;min-width:0;padding:12px;}
+ .index-page #pricing .plan-timeline .commercial-action {margin-top:8px;}
+ .index-page #pricing .plan-timeline .plan-top {margin-bottom:5px;}
+ .index-page #pricing .plan-timeline .plan-description {margin-bottom:0;}
+ .index-page #about .about-duo {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin:0;}
+ .index-page #about .about-duo>div {width:auto;min-width:0;margin:0;padding:0;}
+ .index-page #about .about-duo .bg-white {padding:12px 9px!important;border-radius:13px!important;}
+ .index-page #about .about-card-label {flex-direction:column;align-items:flex-start;gap:6px;margin-bottom:9px;}
+ .index-page #about .about-card-label i {width:32px;height:32px;font-size:16px;}
+ .index-page #about .about-card-label h3 {font-size:15px;overflow-wrap:break-word;}
+ .index-page #about .about-duo p,.index-page #about .about-duo li {font-size:12px;line-height:1.5;}
+ .index-page #about .about-duo p {margin-bottom:8px;}
+ .index-page #about .about-duo ul {padding-top:0!important;margin-top:8px!important;margin-bottom:0;}
+ .index-page #about .about-duo li i {flex-shrink:0;font-size:13px;margin-right:5px!important;}
+ .index-page #about .about-duo .btn {font-size:12px;line-height:1.25;min-height:44px;display:flex;align-items:center;justify-content:center;padding:7px 5px;margin-top:10px!important;white-space:normal;}
+ .index-page #contact .contact-info-grid {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;align-items:stretch;}
+ .index-page #contact .contact-info-grid .info-item {margin:0;min-width:0;align-items:flex-start;gap:6px;}
+ .index-page #contact .contact-info-grid .info-item:nth-child(-n+2) {flex-direction:column;}
+ .index-page #contact .contact-info-grid .info-item:last-child {grid-column:1/-1;align-items:center;}
+ .index-page #contact .contact-info-grid .info-item i {width:30px;height:30px;font-size:15px;}
+ .index-page #contact .contact-info-grid .info-item h3 {font-size:14px;margin-bottom:4px;}
+ .index-page #contact .contact-info-grid .info-item p {font-size:12px;line-height:1.5;}
+ .index-page #contact .contact-info-grid .info-item a {overflow-wrap:anywhere;}
+}
