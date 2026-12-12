@@ -62,6 +62,41 @@ const { chromium } = require('playwright');
       }
       console.log('PASS', viewport.width, 'px — three always-visible cards');
     }
+
+    // The six illustrative service cards are separate from the real projects and
+    // have unique, self-contained visuals; no stock photo requests are needed.
+    const solutions = page.locator('#portfolio .solution-card');
+    const expectedSolutions = ['Sitios web empresariales', 'Aplicaciones móviles', 'Sistemas internos',
+      'Automatización de procesos', 'Dashboards y gestión de datos', 'Consultoría y validación'];
+    assert.equal(await solutions.count(), 6);
+    assert.deepEqual(await solutions.locator('h4').allTextContents(), expectedSolutions);
+    assert.equal(await solutions.locator('img').count(), 0);
+    const drawings = await solutions.locator('svg').evaluateAll(items => items.map(svg => svg.innerHTML));
+    assert.equal(drawings.length, 6);
+    assert.equal(new Set(drawings).size, 6, 'Cada visual debe ser distinto');
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    for (const [width, columns] of [[1440, 3], [768, 2], [390, 1], [320, 1]]) {
+      await page.setViewportSize({ width, height: 900 });
+      await solutions.first().scrollIntoViewIfNeeded();
+      const layout = await solutions.evaluateAll(items => items.map(card => {
+        const r = card.getBoundingClientRect();
+        const art = card.querySelector('.solution-visual').getBoundingClientRect();
+        const copy = card.querySelector('.solution-copy').getBoundingClientRect();
+        const svg = card.querySelector('svg').getBoundingClientRect();
+        return { x: r.x, y: r.y, right: r.right, height: r.height, artWidth: art.width,
+          artHeight: art.height, svgWidth: svg.width, below: copy.top >= art.bottom - 1,
+          description: card.querySelector('p').textContent.trim(), transition: getComputedStyle(card).transitionDuration };
+      }));
+      assert.equal(layout.filter(r => Math.abs(r.y - layout[0].y) < 3).length, columns, 'Columnas a ' + width);
+      for (const r of layout) {
+        assert(r.x >= -1 && r.right <= width + 1, 'Tarjeta fuera del viewport a ' + width);
+        assert(r.artWidth > 0 && r.artHeight > 0 && r.svgWidth > 0);
+        assert(Math.abs(r.artWidth / r.artHeight - 18 / 11) < .03, 'Proporción visual inconsistente');
+        assert(r.below && r.description.length > 20, 'Descripción visible debajo del visual');
+        assert.equal(r.transition, '0s', 'Respetar preferencia de movimiento reducido');
+      }
+      console.log('PASS', width, 'px — six distinct service cards in', columns, 'columns');
+    }
   } finally {
     await browser.close();
   }
