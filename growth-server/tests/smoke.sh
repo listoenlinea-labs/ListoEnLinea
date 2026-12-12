@@ -16,6 +16,12 @@ return [
     'GROWTH_OPENAI_MODEL' => '',
     'GROWTH_RESET_EMAIL' => 'owner@example.test',
     'GROWTH_RESET_FROM' => 'no-reply@example.test',
+    'GROWTH_META_INBOX_ENABLED' => '1',
+    'GROWTH_META_APP_SECRET' => 'fixture-secret-not-production-2026',
+    'GROWTH_META_VERIFY_TOKEN' => 'fixture-verification-not-production',
+    'GROWTH_WA_PHONE_ID' => '123456789',
+    'GROWTH_FB_PAGE_ID' => '234567890',
+    'GROWTH_IG_ACCOUNT_ID' => '345678901',
 ];
 PHP
 # Generate once so the hash is stable across requests.
@@ -68,6 +74,16 @@ code=$(curl -sS -o /dev/null -w '%{http_code}' -b "$tmp/cookies" -c "$tmp/cookie
 test "$code" = 303
 curl -fsS -b "$tmp/cookies" "$url?action=admin" -o "$tmp/logged-out"
 grep -q 'Iniciar sesión' "$tmp/logged-out"
+challenge=$(curl -fsS "$url?action=meta_webhook&hub.mode=subscribe&hub.verify_token=fixture-verification-not-production&hub.challenge=12345")
+test "$challenge" = 12345
+code=$(curl -sS -o /dev/null -w '%{http_code}' -d '{}' "$url?action=meta_webhook")
+test "$code" = 403
+payload=$(php -r 'echo json_encode(["object"=>"whatsapp_business_account","entry"=>[["changes"=>[["value"=>["metadata"=>["phone_number_id"=>"123456789"],"messages"=>[["type"=>"text","from"=>"1111111111","id"=>"fixture-msg-1","timestamp"=>(string)time(),"text"=>["body"=>"Mensaje de prueba firmado"]]]]]]]]]);')
+sig=$(printf '%s' "$payload" | php -r 'echo hash_hmac("sha256",stream_get_contents(STDIN),"fixture-secret-not-production-2026");')
+for i in 1 2; do
+ curl -fsS -H "X-Hub-Signature-256: sha256=$sig" -H 'Content-Type: application/json' -d "$payload" "$url?action=meta_webhook" >/dev/null
+done
+php -r '$db=new PDO("sqlite:".$argv[1]); if((int)$db->query("SELECT COUNT(*) FROM growth_inbox")->fetchColumn()!==1)exit(1);' "$tmp/growth-private/leads.sqlite"
 grep -q 'Captación de prospectos' "$tmp/admin"
 grep -q 'Distribución comercial' "$tmp/admin"
 grep -q 'Sin configurar' "$tmp/admin"
