@@ -27,6 +27,7 @@
   <!-- Vendor CSS Files -->
   <link href="assets/vendor/bootstrap/css/bootstrap.min.css" rel="stylesheet">
   <link href="assets/vendor/bootstrap-icons/bootstrap-icons.css" rel="stylesheet">
+  <noscript><style>[data-aos]{opacity:1!important;transform:none!important}</style></noscript>
   <link href="assets/vendor/aos/aos.css" rel="stylesheet">
 
   <!-- Main CSS File -->
@@ -1011,7 +1012,7 @@
 
           if (target) {
             target.scrollIntoView({
-              behavior: "smooth",
+              behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth",
               block: "start"
             });
           }
@@ -1046,7 +1047,7 @@
         if (target) {
           setTimeout(() => {
             target.scrollIntoView({
-              behavior: "smooth",
+              behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth",
               block: "start"
             });
           }, 250);
