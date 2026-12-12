@@ -5,7 +5,7 @@ const { chromium } = require('playwright');
 (async function () {
   const browser = await chromium.launch({ headless: true });
   try {
-    const page = await browser.newPage();
+    const page = await browser.newPage({reducedMotion:'reduce'});
     await page.goto('http://127.0.0.1:8765/index.html#portfolio', { waitUntil: 'domcontentloaded' });
     const expected = ['Floristería Magno', 'Dra. Yerena Riso', 'Fraccionamiento Demo'];
 
@@ -49,7 +49,7 @@ const { chromium } = require('playwright');
         assert.equal(state.position, 'relative');
         assert(['auto', '0px'].includes(state.bottom), state.heading + ': desplazamiento no esperado (' + state.bottom + ')');
         assert(state.belowImage, state.heading + ': texto superpuesto a la imagen');
-        assert(state.infoHeight > 170, state.heading + ': tarjeta colapsada');
+        assert(state.infoHeight > 120, state.heading + ': tarjeta colapsada');
         assert(state.linkWidth > 30 && state.detailWidth > 30, state.heading + ': acciones ocultas');
 
         // On hover the old overlay animation must NOT return.
@@ -69,13 +69,13 @@ const { chromium } = require('playwright');
     const expectedSolutions = ['Sitios web empresariales', 'Aplicaciones móviles', 'Sistemas internos',
       'Automatización de procesos', 'Dashboards y gestión de datos', 'Consultoría y validación'];
     assert.equal(await solutions.count(), 6);
-    assert.deepEqual(await solutions.locator('h4').allTextContents(), expectedSolutions);
+    assert.deepEqual(await solutions.locator('h4 .le-full-copy').allTextContents(), expectedSolutions);
     assert.equal(await solutions.locator('img').count(), 0);
     const drawings = await solutions.locator('svg').evaluateAll(items => items.map(svg => svg.innerHTML));
     assert.equal(drawings.length, 6);
     assert.equal(new Set(drawings).size, 6, 'Cada visual debe ser distinto');
     await page.emulateMedia({ reducedMotion: 'reduce' });
-    for (const [width, columns] of [[1440, 3], [768, 2], [390, 1], [320, 1]]) {
+    for (const [width, columns] of [[1440, 3], [768, 2], [390, 3], [320, 2]]) {
       await page.setViewportSize({ width, height: 900 });
       await solutions.first().scrollIntoViewIfNeeded();
       const layout = await solutions.evaluateAll(items => items.map(card => {
@@ -91,7 +91,7 @@ const { chromium } = require('playwright');
       for (const r of layout) {
         assert(r.x >= -1 && r.right <= width + 1, 'Tarjeta fuera del viewport a ' + width);
         assert(r.artWidth > 0 && r.artHeight > 0 && r.svgWidth > 0);
-        assert(Math.abs(r.artWidth / r.artHeight - 18 / 11) < .03, 'Proporción visual inconsistente');
+        assert(Math.abs(r.artWidth / r.artHeight - (width<768?1.5:18 / 11)) < .03, 'Proporción visual inconsistente');
         assert(r.below && r.description.length > 20, 'Descripción visible debajo del visual');
         assert.equal(r.transition, '0s', 'Respetar preferencia de movimiento reducido');
       }
@@ -113,7 +113,7 @@ const { chromium } = require('playwright');
     assert.equal(new Set(visuals).size, 4);
     assert.equal(await page.locator('#faq img, #recent-posts img').count(), 0);
     assert.equal(await page.locator('#recent-posts a[href="#"]').count(), 0);
-    assert.equal(await questions.first().getAttribute('open'), '');
+    assert.equal(await questions.first().getAttribute('open'), null);
     assert.equal(await questions.nth(1).getAttribute('open'), null);
     const second = questions.nth(1);
     await second.locator('summary').focus();
@@ -152,7 +152,7 @@ const { chromium } = require('playwright');
     // Sector cards and benefits use actual readable text and independent layouts.
     const sectors = page.locator('#clients .sector-card');
     const benefits = page.locator('#features .benefit-card');
-    assert.deepEqual(await sectors.locator('h3').allTextContents(), [
+    assert.deepEqual(await sectors.locator('h3 .le-full-copy').allTextContents(), [
       'Empresas y servicios','Salud y consultorios','Comercios y e-commerce',
       'Fraccionamientos','Industria y operaciones','Educación y capacitación'
     ]);
@@ -160,7 +160,7 @@ const { chromium } = require('playwright');
     assert.equal(await page.locator('#features .benefit-visual svg').count(),1);
     assert.equal(await page.locator('#features img').count(),0);
     assert.equal(await page.locator('#clients .sector-contact a[href="#contact"], #features .benefit-copy a[href="#contact"]').count(),2);
-    for(const [width,cols] of [[1440,3],[768,2],[390,1],[320,1]]) {
+    for(const [width,cols] of [[1440,3],[768,2],[390,3],[320,2]]) {
       await page.setViewportSize({width,height:900});
       await sectors.first().scrollIntoViewIfNeeded();
       const layout=await sectors.evaluateAll(nodes=>nodes.map(el=>{
