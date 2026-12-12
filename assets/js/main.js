@@ -121,8 +121,8 @@
   function aosInit() {
     if (typeof AOS !== 'undefined') {
       AOS.init({
-        duration: 460,
-        easing: 'ease-out',
+        duration: document.body.classList.contains('index-page') ? 460 : 600,
+        easing: document.body.classList.contains('index-page') ? 'ease-out' : 'ease-in-out',
         once: true,
         mirror: false
       });
@@ -164,7 +164,7 @@
    */
   document.querySelectorAll('.carousel-indicators').forEach((carouselIndicator) => {
     const carousel = carouselIndicator.closest('.carousel');
-    if (!carousel || carousel.classList.contains('le-static-indicators') || carousel.id === 'hero-carousel' && carousel.querySelector('.hero-play')) return;
+    if (!carousel || (carousel.id === 'hero-carousel' && carousel.querySelector('.hero-play'))) return;
 
     const items = carousel.querySelectorAll('.carousel-item');
     if (!items.length) return;
