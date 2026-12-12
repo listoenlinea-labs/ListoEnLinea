@@ -87,7 +87,11 @@ test('Clínica: PDF se guarda, lee y elimina sin fuga de BLOB',async()=>{
 });
 
 test('Proyecto extraordinario reparte centavos exactos y no altera vigencias de TAG',async()=>{
- const {request}=residential(),month=new Date().getMonth()+1,year=new Date().getFullYear();
+ const {request,win}=residential(),month=new Date().getMonth()+1,year=new Date().getFullYear();
+ const baseline=(await request('/finanzas/analisis')).data;
+ const paidExtra=new Set(baseline.viviendasConceptos.EXTRAORDINARIO.filter(v=>v.saldoPendiente===0).map(v=>v.casaId));
+ const eligible=baseline.viviendas.find(v=>v.estatus==='PAGADO'&&paidExtra.has(v.casaId));
+ assert(eligible,'Debe existir una vivienda sin adeudos previos');
  const start=year+'-'+String(month).padStart(2,'0')+'-01';
  const expense=await request('/finanzas/egresos','POST',{concepto:'Proyecto sintético',categoria:'PROYECTOS',monto:10000.01});
  assert(expense.ok);
@@ -96,24 +100,28 @@ test('Proyecto extraordinario reparte centavos exactos y no altera vigencias de 
  assert.equal(created.data.conceptos,231*2);
  const duplicate=await request('/finanzas/egresos/'+expense.data.id+'/activar-cuota','POST',{meses:2,fechaInicio:start});
  assert.equal(duplicate.ok,false);
+ const project=win.MISION_DEMO.getState().cuotasExtra.find(x=>x.egresoId===expense.data.id);
+ assert(project);
  let cents=0;
  for(let id=1;id<=231;id++){
   const data=await request('/finanzas/pagos-concepto/'+id);
-  assert.equal(data.data.EXTRAORDINARIO.length,2);
-  for(const charge of data.data.EXTRAORDINARIO)cents+=Math.round(charge.monto*100);
+  const charges=data.data.EXTRAORDINARIO.filter(x=>x.proyectoId===project.id);
+  assert.equal(charges.length,2);
+  for(const charge of charges)cents+=Math.round(charge.monto*100);
  }
  assert.equal(cents,1000001);
- const houseId=2;
+ const houseId=eligible.casaId;
  const tagBefore=(await request('/zkteco/viviendas/'+houseId+'/vigencia-tags')).data.tarjetas[0].fechaFin;
- const pending=(await request('/finanzas/pagos-concepto/'+houseId)).data.EXTRAORDINARIO;
- const blocked=await request('/casa-club/reservas','POST',{casaId:houseId,fecha:'2030-06-15'});
+ const pending=(await request('/finanzas/pagos-concepto/'+houseId)).data.EXTRAORDINARIO.filter(x=>x.proyectoId===project.id).sort((a,b)=>a.periodo.localeCompare(b.periodo));
+ assert.equal(pending.length,2);
+ const blocked=await request('/casa-club/reservas','POST',{casaId:houseId,fecha:new Date(Date.now()+45*86400000).toISOString().slice(0,10)});
  assert.equal(blocked.ok,false);
  const payment=await request('/finanzas/pagos-concepto','POST',{casaId:houseId,tipoPago:'EXTRAORDINARIO',conceptoId:pending[0].id,monto:pending[0].monto});
  assert.equal(payment.ok,true);
  assert.equal((await request('/finanzas/pagos-concepto','POST',{casaId:houseId,tipoPago:'EXTRAORDINARIO',conceptoId:pending[0].id,monto:pending[0].monto})).ok,false);
  const after=(await request('/zkteco/viviendas/'+houseId+'/vigencia-tags')).data.tarjetas[0].fechaFin;
  assert.equal(after,tagBefore);
- const allowed=await request('/casa-club/reservas','POST',{casaId:houseId,fecha:'2030-06-15'});
+ const allowed=await request('/casa-club/reservas','POST',{casaId:houseId,fecha:new Date(Date.now()+45*86400000).toISOString().slice(0,10)});
  assert.equal(allowed.ok,true,'Una cuota futura no debe bloquear una reserva actual');
 });
 
@@ -177,35 +185,40 @@ test('TAGs del simulador muestran estados sincronizados y jamás contactan el C3
 
 
 test('Casa Club renderiza el mes actual con fechas ocupadas y permite reservar, aprobar y cancelar de forma ficticia',async()=>{
- const {request,requests}=residential();
+ const {request,requests,win}=residential();
+ const initial=win.MISION_DEMO.getState().reservas;
  const hoy=new Intl.DateTimeFormat('sv-SE',{timeZone:'America/Mexico_City',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
  const [year,month]=hoy.split('-').map(Number);
  const fin=new Date(Date.UTC(year,month,0)).toISOString().slice(0,10);
  const first=await request('/casa-club/fechas?desde='+hoy.slice(0,7)+'-01&hasta='+fin);
- assert.equal(first.ok,true);assert(Array.isArray(first.ocupadas));assert.equal(first.ocupadas.length,0);
- const paidHouse=(await request('/finanzas/analisis')).data.viviendas.find(x=>x.estatus==='PAGADO');
+ assert.equal(first.ok,true);assert(Array.isArray(first.ocupadas));
+ const initialInMonth=initial.filter(r=>['PENDIENTE','APROBADA'].includes(r.estatus)&&r.fecha>=hoy.slice(0,7)+'-01'&&r.fecha<=fin).map(r=>({fecha:r.fecha,estatus:r.estatus}));
+ assert.deepEqual(first.ocupadas,initialInMonth);
+ const analysis=(await request('/finanzas/analisis')).data;
+ const paidExtra=new Set(analysis.viviendasConceptos.EXTRAORDINARIO.filter(v=>v.saldoPendiente===0).map(v=>v.casaId));
+ const paidHouse=analysis.viviendas.find(x=>x.estatus==='PAGADO'&&paidExtra.has(x.casaId));
  assert(paidHouse,'Debe existir una casa ficticia al corriente');
  const created=await request('/casa-club/reservas','POST',{
   casaId:paidHouse.casaId,fecha:hoy,solicitante:'Residente ficticio',telefono:'3300000000',
   correo:'demo@example.test',motivo:'Evento demo',propietario:true});
  assert.equal(created.ok,true);assert(created.data.id);
  const pending=await request('/casa-club/fechas?desde='+hoy.slice(0,7)+'-01&hasta='+fin);
- assert.deepEqual(pending.ocupadas,[{fecha:hoy,estatus:'PENDIENTE'}]);
+ assert.deepEqual(pending.ocupadas,[...initialInMonth,{fecha:hoy,estatus:'PENDIENTE'}]);
  const duplicate=await request('/casa-club/reservas','POST',{casaId:paidHouse.casaId,fecha:hoy});
  assert.equal(duplicate.ok,false);
  const my=await request('/casa-club/mias');
- assert.equal(my.ok,true);assert.equal(my.data.length,1);
- assert.equal(my.data[0].estatus,'PENDIENTE');
+ assert.equal(my.ok,true);assert.equal(my.data.length,initial.length+1);
+ assert.equal(my.data.find(r=>r.id===created.data.id).estatus,'PENDIENTE');
  const pendingCount=await request('/casa-club/solicitudes-pendientes');
- assert.equal(pendingCount.cantidad,1);
+ assert.equal(pendingCount.cantidad,initial.filter(r=>r.estatus==='PENDIENTE').length+1);
  const approval=await request('/casa-club/administracion/'+created.data.id,'PATCH',{
   accion:'APROBAR',cuotaRecuperacion:700,depositoGarantia:700,limpieza:0,
   fechaLimitePago:hoy});
  assert.equal(approval.ok,true);
- assert.equal((await request('/casa-club/fechas?desde='+hoy+'&hasta='+fin)).ocupadas[0].estatus,'APROBADA');
+ assert.equal((await request('/casa-club/fechas?desde='+hoy+'&hasta='+fin)).ocupadas.find(r=>r.fecha===hoy).estatus,'APROBADA');
  const cancelled=await request('/casa-club/reservas/'+created.data.id+'/cancelar','PATCH');
  assert.equal(cancelled.ok,true);
- assert.equal((await request('/casa-club/fechas?desde='+hoy+'&hasta='+fin)).ocupadas.length,0);
+ assert.deepEqual((await request('/casa-club/fechas?desde='+hoy+'&hasta='+fin)).ocupadas,initialInMonth.filter(r=>r.fecha>=hoy));
  assert.equal(requests.length,0,'El demo no debe contactar servidores reales');
 });
 test('Casa Club rechaza fechas anteriores a hoy y solicitudes de deudores',async()=>{
@@ -228,7 +241,7 @@ test('Presupuesto ficticio realista: ingresos superan moderadamente a gastos, si
  const rows=dashboard.recaudacion.serie;
  assert(rows.length>=10);
  const sample=win.MISION_DEMO.getState();
- assert.equal(sample.version,3);
+ assert.equal(sample.version,4);
  assert(sample.egresos.length>=6*rows.length,'Cada mes debe reflejar rubros operativos');
  const categories=new Set(sample.egresos.map(x=>x.categoria));
  for(const category of ['SEGURIDAD','JARDINERIA','LIMPIEZA','SERVICIOS','AGUA','ADMINISTRACION','MANTENIMIENTO'])
@@ -262,7 +275,7 @@ test('Migración de datos anteriores respeta pagos, TAGs, reservas y egresos man
  old.tags[0].activo=false;
  old.pagos.push({id:9999,casaId:1,monto:50,fecha:'2026-10-25'});
  const state=residential(old).win.MISION_DEMO.getState();
- assert.equal(state.version,3);
+ assert.equal(state.version,4);
  assert.equal(state.reservas.length,old.reservas.length);
  assert.equal(state.pagos.length,old.pagos.length);
  assert.equal(state.tags[0].activo,false);

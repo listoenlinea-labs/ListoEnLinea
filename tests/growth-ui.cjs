@@ -8,7 +8,10 @@ const { chromium } = require('playwright');
       const page = await browser.newPage({viewport:{width,height}});
       await page.route('https://fonts.googleapis.com/**', r=>r.abort());
       await page.route('https://fonts.gstatic.com/**', r=>r.abort());
-      await page.route('**/growth-api/index.php?action=chat', r=>r.fulfill({json:{ok:true,reply:'¡Claro! ¿Qué tipo de negocio tienes?'}}));
+      await page.route('https://growth.listoenlinea.host/index.php?action=chat', r=>{
+        const headers={'Access-Control-Allow-Origin':'*','Access-Control-Allow-Methods':'POST, OPTIONS','Access-Control-Allow-Headers':'Content-Type'};
+        return r.request().method()==='OPTIONS'?r.fulfill({status:204,headers}):r.fulfill({headers,json:{ok:true,reply:'¡Claro! ¿Qué tipo de negocio tienes?'}});
+      });
       await page.goto('http://127.0.0.1:8080/index.html',{waitUntil:'domcontentloaded'});
       const launcher=page.locator('#le-growth-launcher');
       await launcher.waitFor({state:'visible'});

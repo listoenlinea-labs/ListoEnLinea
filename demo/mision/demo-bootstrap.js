@@ -176,6 +176,7 @@ if(state.version!==4){
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(state))}catch(e){console.warn('Sin almacenamiento persistente',e)}};
 const byId=id=>state.casas.find(c=>Number(c.id)===Number(id)),byTag=id=>state.tags.find(t=>Number(t.id)===Number(id));
 const cap=n=>Math.max(0,Math.round(Number(n)||0));
+const money=n=>Math.max(0,Math.round((Number(n)||0)*100)/100);
 const overdue=i=>i<curr||(i===curr&&now.getDate()>10);
 const periodCost=(c,i)=>c.cuota+(overdue(i)&&!c.exento?50:0);
 const debt=c=>{let total=0;for(let i=c.paidThrough+1;i<=curr;i++)total+=periodCost(c,i);return cap(Math.max(0,total-(c.credito||0)))};
@@ -209,7 +210,7 @@ function extraCharges(c){
  const paid=new Set((state.pagosConcepto||[]).filter(x=>x.casaId===c.id&&x.tipoPago==='EXTRAORDINARIO').map(x=>x.conceptoId));
  return state.cuotasExtra.flatMap(project=>{
   const months=Math.max(1,Number(project.meses)||1);
-  const amount=Math.round(cap(project.monto)*100),units=state.casas.length*months;
+  const amount=Math.round(money(project.monto)*100),units=state.casas.length*months;
   const fixed=Math.floor(amount/units),remainder=amount%units;
   const begin=Number.isInteger(project.fechaInicioPeriodo)?project.fechaInicioPeriodo:curr;
   return Array.from({length:months},(_,i)=>{
@@ -221,7 +222,7 @@ function extraCharges(c){
   }).filter(x=>x.monto>0);
  });
 }
-const extraDue=c=>cap(extraCharges(c).filter(x=>x.estado!=='PAGADO'&&x.periodoIndice<=curr).reduce((sum,x)=>sum+x.monto,0));
+const extraDue=c=>money(extraCharges(c).filter(x=>x.estado!=='PAGADO'&&x.periodoIndice<=curr).reduce((sum,x)=>sum+x.monto,0));
 const clubCharges=c=>state.reservas.filter(r=>r.casaId===c.id&&(r.estatus||r.estado)==='APROBADA'&&!r.pagado).map(r=>({id:r.id,periodo:r.fecha,
  monto:cap(Number(r.cuotaRecuperacion||0)+Number(r.depositoGarantia||0)+Number(r.limpieza||0)),concepto:'Casa club '+r.fecha,fechaLimitePago:r.fechaLimitePago}));
 
@@ -299,10 +300,10 @@ function financeLedger(){
  const records=Array.from({length:mm},(_,index)=>{
   const month=index+1;
   const cuotas=cap(movements(month).reduce((sum,p)=>sum+Number(p.monto||0),0));
-  const otros=cap(movements(month,yyyy,state.otrosIngresos||[]).reduce((sum,p)=>sum+Number(p.monto||0),0)+
+  const otros=money(movements(month,yyyy,state.otrosIngresos||[]).reduce((sum,p)=>sum+Number(p.monto||0),0)+
     movements(month,yyyy,state.pagosConcepto||[]).reduce((sum,p)=>sum+Number(p.monto||0),0));
-  const egresos=cap(movements(month,yyyy,state.egresos||[]).reduce((sum,e)=>sum+Number(e.monto||0),0));
-  const ingresos=cap(cuotas+otros);
+  const egresos=money(movements(month,yyyy,state.egresos||[]).reduce((sum,e)=>sum+Number(e.monto||0),0));
+  const ingresos=money(cuotas+otros);
   balance=Math.round((balance+ingresos-egresos)*100)/100;
   return {anio:yyyy,mes:month,etiqueta:['Ene','Feb','Mar','Abr','May','Jun','Jul','Ago','Sep','Oct','Nov','Dic'][index]+' '+yyyy,
     cuotas,ingresosAdicionales:otros,saldoInicial:index===0?initials:0,ingresos,egresos,
@@ -415,7 +416,7 @@ function handle(uri,method,body,query){
    pagina:page,paginas:pages,viviendas:rows.slice((page-1)*pageSize,page*pageSize)};
  }
  if(uri==='/finanzas/analisis')return ok(analisis());
- if(uri==='/finanzas/egresos'&&method==='POST'){const e={id:++state.lastId,concepto:body.concepto||'Egreso demostrativo',categoria:body.categoria||'OPERACION',monto:cap(body.monto),fecha:body.fecha||longDate,referencia:body.referencia||'DEMO'};state.egresos.push(e);save();return ok(e)}
+ if(uri==='/finanzas/egresos'&&method==='POST'){const e={id:++state.lastId,concepto:body.concepto||'Egreso demostrativo',categoria:body.categoria||'OPERACION',monto:money(body.monto),fecha:body.fecha||longDate,referencia:body.referencia||'DEMO'};state.egresos.push(e);save();return ok(e)}
  if(uri.startsWith('/finanzas/egresos/')&&uri.endsWith('/activar-cuota')){
   const egresoId=Number(parts[2]),egreso=state.egresos.find(e=>e.id===egresoId);
   if(!egreso)return {ok:false,message:'Egreso de prueba inexistente'};
@@ -448,7 +449,7 @@ function handle(uri,method,body,query){
    periodos:covered,pagoAnual:Boolean(body.pagoAnual)};state.pagos.push(p);save();return {ok:true,data:{referencia:p.referencia,pago:p,fechaFinObjetivo:dueEnd(c),meses:c.paidThrough-previo},message:'Pago ficticio registrado. TAGs actualizados únicamente en el simulador.'}}
  if(uri.startsWith('/finanzas/pagos-concepto/')&&method==='GET'){const c=byId(parts[2]);if(!c)return {ok:false,message:'Casa inexistente'};return ok({EXTRAORDINARIO:extraCharges(c).filter(x=>x.estado!=='PAGADO'),CASA_CLUB:clubCharges(c)})}
  if(uri==='/finanzas/pagos-concepto'&&method==='POST'){
-  const c=byId(body.casaId),tipo=String(body.tipoPago||''),id=Number(body.conceptoId),amount=cap(body.monto);
+  const c=byId(body.casaId),tipo=String(body.tipoPago||''),id=Number(body.conceptoId),amount=money(body.monto);
   if(!c||!['EXTRAORDINARIO','CASA_CLUB'].includes(tipo)||!Number.isSafeInteger(id))return {ok:false,message:'Vivienda o concepto inválido'};
   const concept=(tipo==='EXTRAORDINARIO'?extraCharges(c).filter(x=>x.estado!=='PAGADO'):clubCharges(c)).find(x=>x.id===id);
   if(!concept)return {ok:false,message:'El concepto ya fue pagado o no pertenece a esta vivienda'};
@@ -485,7 +486,7 @@ function handle(uri,method,body,query){
  const validClubDate=value=>/^\d{4}-\d{2}-\d{2}$/.test(String(value||''))&&
    !Number.isNaN(Date.parse(String(value)+'T12:00:00Z'))&&
    new Date(String(value)+'T12:00:00Z').toISOString().slice(0,10)===value;
- if(uri==='/casa-club/fechas'&&method==='GET'){
+ if(['/casa-club/fechas','/casa-club/publico/fechas'].includes(uri)&&method==='GET'){
   const desde=validClubDate(query.get('desde'))?query.get('desde'):clubToday();
   const hasta=validClubDate(query.get('hasta'))?query.get('hasta'):'9999-12-31';
   if(hasta<desde)return {ok:false,message:'Rango de fechas inválido'};
@@ -513,14 +514,15 @@ function handle(uri,method,body,query){
   }
   if(state.reservas.some(r=>r.fecha===fecha&&activeClub(r)))
    return {ok:false,message:'Esta fecha ya está ocupada o pendiente de aprobación'};
+  const direct=body.reservaDirecta===true;
   const entry={id:++state.lastId,usuarioId:admin.id,casaId:c.id,fecha,fechaBloqueada:fecha,
    solicitante:String(body.solicitante||c.nombre),telefono:String(body.telefono||c.telefono),
    correo:String(body.correo||c.correo),propietario:Boolean(body.propietario),
-   motivo:String(body.motivo||'Evento de demostración'),estatus:'PENDIENTE',
+   motivo:String(body.motivo||'Evento de demostración'),estatus:direct?'APROBADA':'PENDIENTE',
    pagado:false,cuotaRecuperacion:0,depositoGarantia:0,limpieza:0,
    garantiaDevuelta:false,fechaLimitePago:null,notas:''};
   state.reservas.push(entry);save();
-  return ok({id:entry.id,fecha},{message:'Solicitud ficticia registrada: fecha apartada hasta revisión de Administración.'});
+  return ok({id:entry.id,fecha,estatus:entry.estatus},{message:direct?'Reserva ficticia confirmada; pago pendiente.':'Solicitud ficticia registrada: fecha apartada hasta revisión de Administración.'});
  }
  if(uri.startsWith('/casa-club/reservas/')&&uri.endsWith('/cancelar')&&method==='PATCH'){
   const row=state.reservas.find(r=>r.id===Number(parts[2]));
