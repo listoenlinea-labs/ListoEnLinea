@@ -18,14 +18,14 @@ const { chromium } = require('playwright');
       assert.ok(l.x>=0&&l.x+l.width<=width,'launcher inside viewport');
       if(width>=1200){
         const contact=await page.locator('#header .cta-btn').boundingBox();
-        assert.ok(l.x+l.width<=contact.x+1,'launcher to left of CTA');
+        assert.ok(l.x+l.width<=contact.x+1&&contact.x+contact.width<=width+1,'launcher to left of visible CTA');
         assert.ok(Math.abs((l.y+l.height/2)-(contact.y+contact.height/2))<3,'launcher vertically centered');
       } else {
         const nav=await page.locator('.mobile-nav-toggle').boundingBox();
         assert.ok(l.x+l.width<=nav.x+1,'launcher before mobile menu');
       }
       assert.equal(await page.locator('#preloader').count(),0);
-      assert.equal(await page.locator('.hero .carousel-item.active img').getAttribute('fetchpriority'),'high');
+      assert.equal(await page.locator('.hero .carousel-item:first-child img').getAttribute('fetchpriority'),'high');
       await launcher.click();
       const dialog=page.locator('#le-growth-chat');
       await dialog.waitFor({state:'visible'});
@@ -42,7 +42,7 @@ const { chromium } = require('playwright');
       await page.getByRole('button',{name:'Dejar mis datos / agendar demo'}).click();
       await page.locator('.le-growth-lead').waitFor({state:'visible'});
       await page.getByRole('button',{name:'Cerrar conversación'}).click();
-      assert.equal(await launcher.getAttribute('aria-expanded'),'false');
+      await page.waitForFunction(()=>document.getElementById('le-growth-launcher').getAttribute('aria-expanded')==='false');
       await page.close();
     }
     console.log('Assistant responsive smoke tests passed');
