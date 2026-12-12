@@ -101,8 +101,9 @@
   }
   function safeMedia(value,kind){
     if(typeof value!=='string')return '';
-    const pattern=kind==='video'?/^assets\\/media\\/[a-z0-9_-]+\\.(mp4|webm)$/i:/^assets\\/media\\/[a-z0-9_-]+\\.(mp3|m4a|wav|ogg)$/i;
-    return pattern.test(value)?value:'';
+    const name=value.startsWith('assets/media/')?value.slice(13):'';
+    const pattern=kind==='video'?/^[a-z0-9_-]+[.](mp4|webm)$/i:/^[a-z0-9_-]+[.](mp3|m4a|wav|ogg)$/i;
+    return pattern.test(name)?value:'';
   }
   function openFilm(){
     if(filmOpen)return;
@@ -159,6 +160,7 @@
   const link = panel.querySelector('.studio-guide-link');
   const supported = 'speechSynthesis' in window && 'SpeechSynthesisUtterance' in window;
   const speech = supported ? window.speechSynthesis : null;
+  speech?.getVoices();
   let current = 0, voiceOn = false, lastLauncher = floating, spoken = null, generation = 0, guideAudio = null;
   function cancelVoice() {
     generation++;
