@@ -4,14 +4,26 @@ cd "$(dirname "$0")/../.."
 php -l growth-server/index.php
 node --check assets/js/growth-assistant.js
 tmp=$(mktemp -d)
-export GROWTH_DB_PATH="$tmp/leads.sqlite"
-export GROWTH_ADMIN_1_USER=owner-test
-export GROWTH_ADMIN_1_HASH
-GROWTH_ADMIN_1_HASH=$(php -r 'echo password_hash("test-only-password-not-production", PASSWORD_DEFAULT);')
-unset OPENAI_API_KEY GROWTH_OPENAI_MODEL
+mkdir -m 700 "$tmp/growth-private" "$tmp/public_html"
+umask 077
+cat > "$tmp/growth-private/config.php" <<'PHP'
+<?php
+return [
+    'GROWTH_ADMIN_1_USER' => 'owner-test',
+    'GROWTH_ADMIN_1_HASH' => password_hash('test-only-password-not-production', PASSWORD_DEFAULT),
+    'GROWTH_DB_PATH' => __DIR__ . '/leads.sqlite',
+    'OPENAI_API_KEY' => '',
+    'GROWTH_OPENAI_MODEL' => '',
+];
+PHP
+# Generate once so the hash is stable across requests.
+php -r '$p=$argv[1]; $c=require $p; file_put_contents($p,"<?php return ".var_export($c,true).";");' "$tmp/growth-private/config.php"
+chmod 600 "$tmp/growth-private/config.php"
+unset GROWTH_DB_PATH GROWTH_ADMIN_1_USER GROWTH_ADMIN_1_HASH OPENAI_API_KEY GROWTH_OPENAI_MODEL
+
 printf '%s\n' '<?php $_SERVER["HTTPS"]="on"; require getenv("GROWTH_TEST_ENTRY");' > "$tmp/router.php"
 export GROWTH_TEST_ENTRY="$PWD/growth-server/index.php"
-php -S localhost:18761 -t growth-server "$tmp/router.php" >"$tmp/server.log" 2>&1 &
+php -S localhost:18761 -t "$tmp/public_html" "$tmp/router.php" >"$tmp/server.log" 2>&1 &
 pid=$!
 trap 'kill "$pid" 2>/dev/null || true; rm -rf "$tmp"' EXIT
 url=http://localhost:18761/index.php
@@ -48,4 +60,9 @@ code=$(curl -sS -o /dev/null -w '%{http_code}' -b "$tmp/cookies" -c "$tmp/cookie
 test "$code" = 303
 curl -fsS -b "$tmp/cookies" "$url?action=admin" -o "$tmp/logged-out"
 grep -q 'Iniciar sesión' "$tmp/logged-out"
+test -f "$tmp/growth-private/leads.sqlite"
+chmod 644 "$tmp/growth-private/config.php"
+code=$(curl -sS -o /dev/null -w '%{http_code}' "$url?action=admin")
+test "$code" = 503
+chmod 600 "$tmp/growth-private/config.php"
 echo 'Growth smoke tests passed'
