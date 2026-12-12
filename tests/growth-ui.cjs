@@ -64,8 +64,23 @@ const { chromium } = require('playwright');
           inset:e.querySelector('.container').getBoundingClientRect().top-e.getBoundingClientRect().top};
       });
       assert(Math.abs(seam.gap)<2 && seam.inset>=0 && seam.inset<=12,'no blank strip after hero');
+      if(width<768){
+        const voice=page.locator('.studio-guide-launcher');
+        await voice.waitFor({state:'visible'});
+        const v=await voice.boundingBox();
+        const buttons=await hero.locator('.hero-controls button').evaluateAll(nodes=>nodes.map(n=>{const r=n.getBoundingClientRect();return {x:r.x,y:r.y,w:r.width,h:r.height};}));
+        for(const b of buttons){
+          assert(b.x>=v.x+v.width+3,'mobile carousel controls clear the voice launcher');
+          assert(b.x+b.w<=width+1,'mobile carousel controls fit inside viewport');
+          assert(b.y+b.h<=height+1,'mobile controls remain in first viewport');
+        }
+      }
+      for(const selector of ['.hero-main-art','.hero-float']){
+        const animations=await hero.locator(selector).evaluateAll(nodes=>nodes.map(n=>getComputedStyle(n).animationName));
+        assert(animations.every(n=>n==='none'),'illustration groups do not bounce: '+selector);
+      }
       const lights=hero.locator('.hero-light-track');
-      assert.equal(await lights.count(),12);
+      assert.equal(await lights.count(),18);
       assert.equal(await hero.locator('.hero-light-rain').getAttribute('aria-hidden'),'true');
       assert.equal(await hero.locator('.hero-light-rain').evaluate(e=>getComputedStyle(e).pointerEvents),'none');
       assert.equal(await lights.first().evaluate(e=>getComputedStyle(e).animationName),'le-light-rain-fall');
@@ -89,8 +104,17 @@ const { chromium } = require('playwright');
       }
       await hero.locator('.carousel-control-next').click();
       await hero.locator('.hero-slide--2.active').waitFor({state:'visible'});
-      await hero.locator('.carousel-control-prev').click();
+      await page.waitForFunction(()=>[...document.querySelectorAll('.hero-slide--2.active .hero-chart-bar')].length===5&&[...document.querySelectorAll('.hero-slide--2.active .hero-chart-bar')].every(e=>getComputedStyle(e).animationName==='le-chart-bar-rise'));
+      await hero.locator('.carousel-control-next').click();
+      await hero.locator('.hero-slide--3.active').waitFor({state:'visible'});
+      assert.equal(await hero.locator('.hero-slide--3 .hero-chart-line').evaluate(e=>getComputedStyle(e).animationName),'le-live-trace');
+      await hero.locator('.carousel-indicators button').first().click();
       await hero.locator('.hero-slide--1.active').waitFor({state:'visible'});
+      const chart=await hero.locator('.hero-slide--1 .hero-chart-line').evaluate(e=>{
+        const a=e.getAnimations().find(a=>a.animationName==='le-live-trace');
+        return a&&{time:a.currentTime,first:a.effect.getKeyframes()[0].strokeDashoffset,last:a.effect.getKeyframes().at(-1).strokeDashoffset};
+      });
+      assert(chart&&chart.time<1650&&Number(chart.first)===1&&Number(chart.last)===0,'chart redraws upward from zero on return');
       for(const selector of ['.hero-copy','.hero-visual','.hero-actions']){
         const box=await hero.locator('.carousel-item.active '+selector).boundingBox();
         assert(box&&box.x>=-1&&box.x+box.width<=width+1,'hero content fits '+width);
@@ -119,6 +143,10 @@ const { chromium } = require('playwright');
         await timeline.scrollIntoViewIfNeeded();
         await page.waitForFunction(()=>document.querySelector('.plan-timeline').classList.contains('is-timeline-entering'));
         assert(await timeline.evaluate(e=>e.scrollWidth>e.clientWidth),'mobile timeline is horizontally scrollable');
+        assert(await timeline.evaluate(e=>[...e.querySelectorAll('.commercial-plan')].every(card=>card.getBoundingClientRect().width>=Math.min(e.clientWidth*.72,300))),'each mobile card is wide enough to read');
+        assert(await timeline.evaluate(e=>[...e.querySelectorAll('.commercial-plan')].every(card=>[...card.querySelectorAll('h3,.plan-recommendation,.commercial-action')].every(n=>{const r=n.getBoundingClientRect(),c=card.getBoundingClientRect();return r.left>=c.left-1&&r.right<=c.right+1&&n.scrollWidth<=n.clientWidth+1;}))),'no title, badge or button spills out of the card');
+        const actionY=await timeline.locator('.commercial-action').evaluateAll(nodes=>nodes.map(n=>n.getBoundingClientRect().bottom));
+        assert(Math.max(...actionY)-Math.min(...actionY)<2,'mobile collapsed timeline CTAs aligned');
         const timelineCards=await timeline.locator('.commercial-plan').evaluateAll(nodes=>nodes.map(n=>n.getBoundingClientRect().y));
         assert(Math.max(...timelineCards)-Math.min(...timelineCards)<2,'three stages on one horizontal line');
         assert.equal(await page.locator('#pricing .plan-disclosure[open]').count(),0);
@@ -242,6 +270,42 @@ const { chromium } = require('playwright');
       await page.waitForFunction(()=>document.getElementById('le-growth-launcher').getAttribute('aria-expanded')==='false');
       await page.close();
     }
+    // Completion regressions for both a desktop and a phone.
+    await Promise.all([[1440,900],[390,844]].map(async ([width,height])=>{
+      const page=await browser.newPage({viewport:{width,height}});
+      try {
+        await page.route('**/assets/media/studio-media.json',r=>r.fulfill({json:{video:null,guide:[]}}));
+        await page.goto('http://127.0.0.1:8080/index.html',{waitUntil:'domcontentloaded'});
+        await page.waitForFunction(()=>!document.querySelector('.le-tv-boot'));
+        const film=page.locator('#hero-film'),play=page.locator('.hero-play');
+        await play.click();
+        await film.waitFor({state:'visible'});
+        await film.waitFor({state:'hidden',timeout:35000});
+        assert.equal(await play.getAttribute('aria-expanded'),'false','animated reel closes on completion');
+        assert.equal(await page.locator('#hero-carousel').evaluate(e=>e.inert),false);
+        await play.click();
+        await film.waitFor({state:'visible'});
+        assert(Number(await film.locator('.reel-progress').getAttribute('aria-valuenow'))<10,'replay starts from zero');
+        await film.getByRole('button',{name:'Cerrar presentación'}).click();
+        // Supply a mock media element and dispatch its native completion event.
+        // This tests the event handler without depending on a proprietary video file.
+        await page.unroute('**/assets/media/studio-media.json');
+        await page.route('**/assets/media/studio-media.json',r=>r.fulfill({json:{video:'assets/media/test.mp4',guide:[]}}));
+        await page.addInitScript(()=>{
+          HTMLMediaElement.prototype.play=function(){this.dispatchEvent(new Event('play'));return Promise.resolve();};
+          HTMLMediaElement.prototype.pause=function(){this.dispatchEvent(new Event('pause'));};
+          HTMLMediaElement.prototype.load=function(){};
+        });
+        await page.reload({waitUntil:'domcontentloaded'});
+        await page.waitForFunction(()=>!document.querySelector('.le-tv-boot'));
+        await play.click();
+        await film.locator('video').waitFor({state:'visible'});
+        await film.locator('video').evaluate(e=>e.dispatchEvent(new Event('ended')));
+        await film.waitFor({state:'hidden'});
+        assert.equal(await play.getAttribute('aria-expanded'),'false','native video closes on ended event');
+        assert.equal(await page.locator('#hero-carousel').evaluate(e=>e.inert),false);
+      } finally {await page.close();}
+    }));
     console.log('Assistant responsive smoke tests passed');
   } finally {await browser.close();}
 })().catch(e=>{console.error(e);process.exitCode=1;});
