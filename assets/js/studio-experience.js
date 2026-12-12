@@ -19,7 +19,9 @@
   const reelLength = 24000;
   function syncMotion() {
     const allowed = inView && !document.hidden && !filmOpen && !motion.matches;
-    section.classList.toggle('le-motion-live', allowed && !hovered && !focused);
+    // Keep the screen and background alive when the pointer rests over the artwork.
+    // Keyboard focus, reduced motion, a hidden tab or the film still pause decoration.
+    section.classList.toggle('le-motion-live', allowed && !focused);
     if (allowed && !hovered && !focused) carousel?.cycle(); else carousel?.pause();
   }
   // Only annotate small SVG primitives, not transformed parent groups.
