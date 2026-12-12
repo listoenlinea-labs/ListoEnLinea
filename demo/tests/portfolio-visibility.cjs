@@ -97,6 +97,57 @@ const { chromium } = require('playwright');
       }
       console.log('PASS', width, 'px — six distinct service cards in', columns, 'columns');
     }
+
+    // Commercial plans, FAQ and values stay readable and usable on all screens.
+    const plans = page.locator('#pricing .commercial-plan');
+    const questions = page.locator('#faq .commercial-question');
+    const thinking = page.locator('#recent-posts .thinking-card');
+    assert.deepEqual(await plans.locator('h3').allTextContents(), ['Exploración','Solución a medida','Acompañamiento']);
+    assert.equal(await plans.locator('a[href="#contact"]').count(), 3);
+    assert.equal(await plans.locator('.plan-features li').count(), 14);
+    assert.equal(await questions.count(), 4);
+    assert.equal(await questions.locator('summary').count(), 4);
+    assert.equal(await thinking.count(), 3);
+    const visuals = await page.locator('#faq .faq-art svg, #recent-posts .thinking-visual svg').evaluateAll(nodes => nodes.map(n=>n.innerHTML));
+    assert.equal(visuals.length, 4);
+    assert.equal(new Set(visuals).size, 4);
+    assert.equal(await page.locator('#faq img, #recent-posts img').count(), 0);
+    assert.equal(await page.locator('#recent-posts a[href="#"]').count(), 0);
+    assert.equal(await questions.first().getAttribute('open'), '');
+    assert.equal(await questions.nth(1).getAttribute('open'), null);
+    const second = questions.nth(1);
+    await second.locator('summary').focus();
+    await page.keyboard.press('Enter');
+    assert.equal(await second.getAttribute('open'), '');
+    assert(await second.locator('.commercial-answer p').isVisible());
+    await page.keyboard.press('Space');
+    assert.equal(await second.getAttribute('open'), null);
+    assert(!(await second.locator('.commercial-answer p').isVisible()));
+    for (const [width, columns] of [[1440,3],[768,2],[390,1],[320,1]]) {
+      await page.setViewportSize({width,height:900});
+      for (const cards of [plans,thinking]) {
+        await cards.first().scrollIntoViewIfNeeded();
+        const layout=await cards.evaluateAll(nodes=>nodes.map(n=>{
+          const r=n.getBoundingClientRect();
+          return {x:r.x,right:r.right,y:r.y,bottom:r.bottom,width:r.width,scrollWidth:n.scrollWidth,clientWidth:n.clientWidth};
+        }));
+        assert.equal(layout.filter(r=>Math.abs(r.y-layout[0].y)<3).length,columns);
+        for(const r of layout) {
+          assert(r.x>=-1&&r.right<=width+1,'Tarjeta comercial fuera del viewport: '+width);
+          assert(r.scrollWidth<=r.clientWidth+1,'Contenido desbordado: '+width);
+        }
+      }
+      if(columns===3) {
+        const bottoms=await plans.locator('.commercial-action').evaluateAll(nodes=>nodes.map(n=>n.getBoundingClientRect().bottom));
+        assert(Math.max(...bottoms)-Math.min(...bottoms)<3,'Botones de planes alineados');
+      }
+      const faq=await page.locator('#faq .faq-layout').evaluate(el=>({width:el.clientWidth,scroll:el.scrollWidth,columns:getComputedStyle(el).gridTemplateColumns.split(' ').length}));
+      assert(faq.scroll<=faq.width+1,'FAQ sin desbordamiento');
+      assert.equal(faq.columns,width>=992?2:1);
+      console.log('PASS',width,'px — commercial plans, FAQ and values');
+    }
+    await plans.last().locator('a').click();
+    assert.equal(new URL(page.url()).hash,'#contact');
   } finally {
     await browser.close();
   }
