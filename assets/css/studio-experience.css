@@ -86,7 +86,7 @@
 @keyframes le-screen-sweep {0%,18%{transform:translateY(-100%)}75%,100%{transform:translateY(100%)}}
 @keyframes le-live-float {0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
 @keyframes le-live-orbit {to{transform:rotate(360deg)}}
-@keyframes le-live-trace {0%,100%{stroke-dashoffset:0}15%{stroke-dashoffset:1}60%,90%{stroke-dashoffset:0}}
+@keyframes le-live-trace {0%{stroke-dashoffset:1}100%{stroke-dashoffset:0}}
 @keyframes le-live-kpi {0%,100%{transform:scaleX(1);opacity:1}50%{transform:scaleX(.68);opacity:.65}}
 @keyframes le-live-dot {0%,100%{opacity:1;transform:scale(1)}50%{opacity:.72;transform:scale(1.4)}}
 @keyframes le-section-arrival {from{opacity:.72;transform:translateY(22px)}to{opacity:1;transform:translateY(0)}}
@@ -96,7 +96,6 @@
  .index-page #hero.le-motion-live::after {animation:le-ambient-b 18s ease-in-out infinite;}
  .index-page #hero.le-motion-live .carousel-item.active .hero-visual::after {animation:le-screen-sweep 7s ease-in-out infinite;}
  .index-page #hero.le-motion-live .carousel-item.active .hero-orbit {transform-origin:270px 220px;animation:le-live-orbit 35s linear infinite;}
- .index-page #hero.le-motion-live .carousel-item.active .hero-chart-line {stroke-dasharray:1;animation:le-live-trace 7s ease-in-out infinite;}
  .index-page #hero.le-motion-live .carousel-item.active .le-kpi-motion {transform-box:fill-box;transform-origin:left center;animation:le-live-kpi 4.6s ease-in-out infinite;animation-delay:var(--le-delay,0s);}
  .index-page #hero.le-motion-live .carousel-item.active .le-dot-motion {transform-box:fill-box;transform-origin:center;animation:le-live-dot 3.8s ease-in-out infinite;}
  .index-page #hero:not(.le-motion-live) .carousel-item.active .hero-float,.index-page #hero:not(.le-motion-live) .carousel-item.active .hero-orbit,.index-page #hero:not(.le-motion-live) .carousel-item.active .hero-chart-line {animation:none;}
@@ -646,4 +645,40 @@
 @media(max-width:375px){
   .index-page #hero #hero-carousel .hero-play {width:44px;flex:0 0 44px;justify-content:center;padding:0;}
   .index-page #hero #hero-carousel .hero-play span {display:none;}
+}
+
+/* Each active slide draws its chart from zero; leaving it resets the animation.
+   No scale or translation is applied to the surrounding device illustration. */
+@keyframes le-chart-area-in {from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0 0 0 0)}}
+@keyframes le-chart-bar-rise {from{transform:scaleY(0)}to{transform:scaleY(1)}}
+@keyframes le-chart-end-in {from{opacity:0}to{opacity:1}}
+@media(prefers-reduced-motion:no-preference){
+ .index-page #hero.le-chart-live #hero-carousel .carousel-item.active .hero-chart-line {
+   stroke-dasharray:1;animation:le-live-trace 1.65s cubic-bezier(.2,.65,.35,1) both;animation-play-state:running;
+ }
+ .index-page #hero.le-chart-live #hero-carousel .carousel-item.active .hero-chart-area {
+   animation:le-chart-area-in 1.65s cubic-bezier(.2,.65,.35,1) both;animation-play-state:running;
+ }
+ .index-page #hero.le-chart-live #hero-carousel .carousel-item.active .hero-chart-end {
+   animation:le-chart-end-in .25s 1.45s both;animation-play-state:running;
+ }
+ .index-page #hero.le-chart-live #hero-carousel .carousel-item.active .hero-chart-bar {
+   transform-box:fill-box;transform-origin:center bottom;
+   animation:le-chart-bar-rise 1.1s cubic-bezier(.2,.65,.35,1) var(--chart-delay,0ms) both;animation-play-state:running;
+ }
+}
+/* Compact the presentation button when the voice guide and controls share a narrow row. */
+@media(max-width:420px){
+ .index-page #hero:not(.le-film-open) #hero-carousel .hero-controls {margin-right:0;max-width:none;gap:3px;}
+ .index-page #hero #hero-carousel .hero-play {width:44px;flex:0 0 44px;justify-content:center;padding:0;}
+ .index-page #hero #hero-carousel .hero-play span {display:none;}
+ .index-page #hero #hero-carousel .carousel-indicators button {width:10px!important;}
+ .index-page #hero #hero-carousel .carousel-indicators button.active::after {width:10px;}
+}
+@media(max-width:359px){
+ .index-page #hero:not(.le-film-open) #hero-carousel .hero-controls {gap:2px;margin-right:0;}
+ .index-page #hero #hero-carousel .carousel-indicators {gap:1px;}
+ .index-page #hero #hero-carousel .carousel-indicators button {width:8px!important;}
+ .index-page #hero #hero-carousel .carousel-indicators button::after {width:7px;}
+ .index-page #hero #hero-carousel .carousel-indicators button.active::after {width:8px;}
 }
