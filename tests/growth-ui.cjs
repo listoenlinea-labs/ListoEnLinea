@@ -104,8 +104,17 @@ const { chromium } = require('playwright');
       }
       await hero.locator('.carousel-control-next').click();
       await hero.locator('.hero-slide--2.active').waitFor({state:'visible'});
-      await hero.locator('.carousel-control-prev').click();
+      await page.waitForFunction(()=>[...document.querySelectorAll('.hero-slide--2.active .hero-chart-bar')].length===5&&[...document.querySelectorAll('.hero-slide--2.active .hero-chart-bar')].every(e=>getComputedStyle(e).animationName==='le-chart-bar-rise'));
+      await hero.locator('.carousel-control-next').click();
+      await hero.locator('.hero-slide--3.active').waitFor({state:'visible'});
+      assert.equal(await hero.locator('.hero-slide--3 .hero-chart-line').evaluate(e=>getComputedStyle(e).animationName),'le-live-trace');
+      await hero.locator('.carousel-indicators button').first().click();
       await hero.locator('.hero-slide--1.active').waitFor({state:'visible'});
+      const chart=await hero.locator('.hero-slide--1 .hero-chart-line').evaluate(e=>{
+        const a=e.getAnimations().find(a=>a.animationName==='le-live-trace');
+        return a&&{time:a.currentTime,first:a.effect.getKeyframes()[0].strokeDashoffset,last:a.effect.getKeyframes().at(-1).strokeDashoffset};
+      });
+      assert(chart&&chart.time<1650&&Number(chart.first)===1&&Number(chart.last)===0,'chart redraws upward from zero on return');
       for(const selector of ['.hero-copy','.hero-visual','.hero-actions']){
         const box=await hero.locator('.carousel-item.active '+selector).boundingBox();
         assert(box&&box.x>=-1&&box.x+box.width<=width+1,'hero content fits '+width);
@@ -261,6 +270,42 @@ const { chromium } = require('playwright');
       await page.waitForFunction(()=>document.getElementById('le-growth-launcher').getAttribute('aria-expanded')==='false');
       await page.close();
     }
+    // Completion regressions for both a desktop and a phone.
+    await Promise.all([[1440,900],[390,844]].map(async ([width,height])=>{
+      const page=await browser.newPage({viewport:{width,height}});
+      try {
+        await page.route('**/assets/media/studio-media.json',r=>r.fulfill({json:{video:null,guide:[]}}));
+        await page.goto('http://127.0.0.1:8080/index.html',{waitUntil:'domcontentloaded'});
+        await page.waitForFunction(()=>!document.querySelector('.le-tv-boot'));
+        const film=page.locator('#hero-film'),play=page.locator('.hero-play');
+        await play.click();
+        await film.waitFor({state:'visible'});
+        await film.waitFor({state:'hidden',timeout:35000});
+        assert.equal(await play.getAttribute('aria-expanded'),'false','animated reel closes on completion');
+        assert.equal(await page.locator('#hero-carousel').evaluate(e=>e.inert),false);
+        await play.click();
+        await film.waitFor({state:'visible'});
+        assert(Number(await film.locator('.reel-progress').getAttribute('aria-valuenow'))<10,'replay starts from zero');
+        await film.getByRole('button',{name:'Cerrar presentación'}).click();
+        // Supply a mock media element and dispatch its native completion event.
+        // This tests the event handler without depending on a proprietary video file.
+        await page.unroute('**/assets/media/studio-media.json');
+        await page.route('**/assets/media/studio-media.json',r=>r.fulfill({json:{video:'assets/media/test.mp4',guide:[]}}));
+        await page.addInitScript(()=>{
+          HTMLMediaElement.prototype.play=function(){this.dispatchEvent(new Event('play'));return Promise.resolve();};
+          HTMLMediaElement.prototype.pause=function(){this.dispatchEvent(new Event('pause'));};
+          HTMLMediaElement.prototype.load=function(){};
+        });
+        await page.reload({waitUntil:'domcontentloaded'});
+        await page.waitForFunction(()=>!document.querySelector('.le-tv-boot'));
+        await play.click();
+        await film.locator('video').waitFor({state:'visible'});
+        await film.locator('video').evaluate(e=>e.dispatchEvent(new Event('ended')));
+        await film.waitFor({state:'hidden'});
+        assert.equal(await play.getAttribute('aria-expanded'),'false','native video closes on ended event');
+        assert.equal(await page.locator('#hero-carousel').evaluate(e=>e.inert),false);
+      } finally {await page.close();}
+    }));
     console.log('Assistant responsive smoke tests passed');
   } finally {await browser.close();}
 })().catch(e=>{console.error(e);process.exitCode=1;});
