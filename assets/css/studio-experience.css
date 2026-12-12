@@ -160,3 +160,9 @@
  .index-page #hero .hero-play {display:inline-flex!important;}
  .index-page #hero .hero-rotation {display:none!important;}
 }
+
+/* The sticky header must not cover the film close control or the title. */
+.index-page #hero .hero-film.is-video .hero-film-controls {top:82px;}
+.index-page #hero .hero-reel {padding-top:clamp(84px,7vw,104px);}
+.index-page #hero .hero-film.is-video .hero-film-video {top:72px;height:calc(100% - 72px);}
+@media(max-width:575.98px){.index-page #hero .hero-reel {padding-top:76px;}.index-page #hero .hero-film.is-video .hero-film-controls {top:76px;}}
