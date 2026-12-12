@@ -275,7 +275,7 @@
   const initialFaq=document.querySelector('#faq .commercial-question[open]');
   function layout(){
     plans.forEach(d=>d.open=!mobile.matches);
-    if(mobile.matches && initialFaq) initialFaq.open=false;
+    if(initialFaq) initialFaq.open=!mobile.matches;
   }
   layout();
   mobile.addEventListener('change',layout);
@@ -297,7 +297,7 @@
     if(max<=1){stop();return;}
     if(!last){position=rail.scrollLeft;last=now;}
     position+=direction*Math.min(now-last,50)*.026;last=now;
-    if(position>=max||position<=0){
+    if((direction>0&&position>=max)||(direction<0&&position<=0)){
       position=Math.max(0,Math.min(max,position));
       direction=position===0?1:-1;
       resumeAt=now+700;last=0;
