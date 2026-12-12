@@ -129,7 +129,15 @@
     }
   }
 
-  window.addEventListener('load', aosInit);
+  // The landing page must not wait for secondary photographs to initialize.
+  if (document.body.classList.contains('index-page') && document.getElementById('le-growth-launcher')) {
+    aosInit();
+    window.addEventListener('load', () => {
+      if (typeof AOS !== 'undefined') AOS.refresh();
+    }, { once: true });
+  } else {
+    window.addEventListener('load', aosInit);
+  }
 
   /**
    * Auto generate the carousel indicators
