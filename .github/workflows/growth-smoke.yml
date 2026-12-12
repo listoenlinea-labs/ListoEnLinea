@@ -1,0 +1,20 @@
+name: AI Growth smoke tests
+on:
+  pull_request:
+    paths:
+      - 'growth-server/**'
+      - 'assets/js/growth-assistant.js'
+      - 'assets/css/growth-assistant.css'
+      - 'index.html'
+      - '.github/workflows/growth-smoke.yml'
+permissions:
+  contents: read
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install PHP extensions
+        run: sudo apt-get update && sudo apt-get install -y php-cli php-sqlite3 php-mbstring php-curl
+      - name: Run syntax and integration tests
+        run: bash growth-server/tests/smoke.sh
