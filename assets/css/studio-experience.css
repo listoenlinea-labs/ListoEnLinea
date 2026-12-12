@@ -295,3 +295,187 @@
   .index-page #hero .hero-light-track,.index-page #hero .hero-visual::after {animation:none!important;}
   .index-page #hero #hero-carousel.carousel-fade .carousel-item {transition:none!important;}
 }
+
+/* Compact responsive homepage — no changes to customer demos. */
+.index-page .le-compact-copy,.index-page .project-rail-tools {display:none;}
+.index-page #pricing .plan-disclosure {margin:0 0 12px;min-width:0;}
+.index-page #pricing .plan-disclosure summary {cursor:pointer;color:#08738d;font-size:13px;font-weight:700;list-style:none;display:flex;justify-content:space-between;align-items:center;min-height:34px;}
+.index-page #pricing .plan-disclosure summary::-webkit-details-marker {display:none;}
+.index-page #pricing .plan-disclosure[open] summary i {transform:rotate(180deg);}
+.index-page #pricing .plan-disclosure .plan-features {margin-bottom:6px;}
+.index-page main>section.section:not(#hero) {padding-block:clamp(24px,3vw,43px);}
+.index-page main>section>.section-title {padding-bottom:clamp(15px,2vw,24px);}
+.index-page .commercial-section .commercial-heading {margin-bottom:clamp(15px,2vw,24px);}
+.index-page #portfolio .solution-showcase {margin-top:clamp(24px,3vw,38px);padding-block:0;}
+.index-page #portfolio .solution-showcase-heading {margin-bottom:18px;}
+.index-page #contact .info-item+.info-item {margin-top:12px;}
+.index-page #contact .php-email-form .row {--bs-gutter-y:12px;}
+.index-page #contact .php-email-form {margin-top:0;}
+@media(min-width:992px){
+ .index-page #features .benefit-list {grid-template-columns:repeat(2,minmax(0,1fr));}
+ .index-page #features .benefit-card {flex-direction:column;gap:8px;padding:15px;}
+ .index-page #features .benefit-visual {max-width:340px;}
+ .index-page #pricing .commercial-plan {padding:20px;}
+ .index-page #pricing .plan-top {margin-bottom:10px;}
+ .index-page #pricing .plan-disclosure summary {min-height:28px;}
+ .index-page #pricing .plan-divider {margin:9px 0;}
+ .index-page #pricing .plan-features {gap:7px;}
+}
+@media(max-width:767.98px){
+ .index-page #header {padding-top:12px;padding-bottom:10px;overflow:visible;}
+ .index-page #header>.container,.index-page #header .le-growth-header-actions {overflow:visible;}
+ .index-page #header .le-growth-launcher {margin-top:3px;}
+ .index-page #header .le-growth-launcher span {top:-3px;right:-3px;}
+ .index-page #header .le-growth-launcher:hover {transform:none;}
+ .index-page #hero.le-premium-hero:not(.le-film-open) {min-height:100vh;min-height:100svh;display:flex;flex-direction:column;padding-top:var(--le-header-height,76px);padding-bottom:12px;}
+ .index-page #hero:not(.le-film-open) #hero-carousel {flex:1 0 auto;display:grid;grid-template-rows:1fr auto;align-items:center;}
+ .index-page #hero:not(.le-film-open) .carousel-inner {align-self:center;}
+ .index-page #hero:not(.le-film-open) .hero-stage {padding-block:8px;gap:10px;}
+ .index-page #hero:not(.le-film-open) .hero-controls {align-self:end;margin-top:8px;}
+ .index-page #hero:not(.le-film-open) .hero-visual {max-width:min(320px,calc(100svh * .37));}
+ .index-page #hero .carousel-control-prev,.index-page #hero .carousel-control-next,.index-page #hero .hero-play {min-height:44px;}
+ .index-page main>section.section:not(#hero) {padding-block:24px;}
+ .index-page #hero+#explore.studio-explore {padding-top:12px;padding-bottom:12px;}
+ .index-page #explore+#portfolio.section {padding-top:18px;}
+ .index-page main>section>.section-title,.index-page .commercial-section .commercial-heading {padding-inline:13px;}
+ .index-page main>section>.section-title {padding-bottom:16px;}
+ .index-page .commercial-section .commercial-heading {margin-bottom:16px;}
+ .index-page main>section>.section-title h2,.index-page .commercial-section .commercial-heading h2 {font-size:clamp(21px,5.8vw,28px);margin-bottom:8px;}
+ .index-page main>section>.section-title p,.index-page .commercial-section .commercial-heading p {font-size:14px;line-height:1.55;}
+ .index-page .studio-explore-heading {margin-bottom:12px;}
+ .index-page .studio-explore-heading h2 {font-size:24px;}
+ .index-page .studio-paths {grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;}
+ .index-page .studio-path {position:relative;grid-template-columns:minmax(0,1fr);gap:6px;padding:10px;border-radius:12px;}
+ .index-page .studio-path>i {position:absolute;top:11px;right:10px;}
+ .index-page .studio-path-icon {width:32px;height:32px;font-size:16px;}
+ .index-page .studio-path strong {font-size:13px;margin:0 0 4px;}
+ .index-page .studio-path small {font-size:12px;}
+ .index-page .studio-path em {font-size:11px;margin-top:6px;}
+ .index-page #explore .studio-proof {display:grid;grid-template-columns:1fr;gap:5px;margin-top:10px;padding:8px 0 0;font-size:11px;}
+ /* Native horizontal scroll, no cloned cards, no JS needed to swipe. */
+ .index-page #portfolio .project-rail-tools {display:flex;align-items:center;justify-content:space-between;color:#526975;font-size:12px;font-weight:650;margin-bottom:4px;}
+ .index-page #portfolio .project-rail-toggle {display:grid;place-items:center;border:1px solid #c9dfe8;border-radius:50%;width:44px;height:44px;background:#f4fafb;color:#08738d;font-size:17px;}
+ .index-page #portfolio .project-rail-toggle:focus-visible,.index-page #portfolio .project-rail:focus-visible {outline:2px solid #08738d;outline-offset:-2px;}
+ .index-page #portfolio .project-rail {display:flex;flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;gap:10px;margin:0;padding:3px 2px 12px;scrollbar-width:thin;scrollbar-color:#9abcc9 transparent;scroll-behavior:auto;overscroll-behavior-x:contain;touch-action:pan-x pan-y pinch-zoom;scroll-snap-type:x proximity;align-items:stretch;}
+ .index-page #portfolio .project-rail.is-auto {scroll-snap-type:none;}
+ .index-page #portfolio .project-rail>div {flex:0 0 82%;width:82%;max-width:none;min-width:0;padding:0;margin:0;scroll-snap-align:start;}
+ .index-page #portfolio .project-rail .project-visual {height:clamp(110px,37vw,168px);min-height:0;aspect-ratio:auto;}
+ .index-page #portfolio .project-rail .project-visual img {max-height:100%;object-fit:contain;}
+ .index-page #portfolio .project-rail .project-type-badge {font-size:10px;padding:4px 7px;}
+ .index-page #portfolio .project-rail .portfolio-info {min-height:0;padding:12px!important;gap:8px;}
+ .index-page #portfolio .project-rail .portfolio-info h3 {font-size:18px;margin:0;}
+ .index-page #portfolio .project-rail .portfolio-info p {font-size:13px;line-height:1.5;margin:0;}
+ .index-page #portfolio .project-rail .project-link {font-size:13px;margin-top:auto;min-height:36px;align-items:center;}
+ .index-page #portfolio .project-rail .project-details-button {position:static;align-self:flex-end;margin:0;min-height:44px;font-size:12px;padding:6px 10px;}
+ .index-page #portfolio .demo-cta {margin-top:14px;padding:13px;gap:10px;}
+ .index-page #portfolio .demo-cta h3 {font-size:18px;}
+ .index-page #portfolio .demo-cta p {font-size:13px;}
+ .index-page #portfolio .solution-showcase {margin-top:24px;}
+ .index-page #portfolio .solution-showcase-heading {margin-bottom:12px;}
+ .index-page #portfolio .solution-showcase-heading .portfolio-more-title {font-size:23px;line-height:1.25;}
+ .index-page #portfolio .solution-showcase-heading p {font-size:13px;line-height:1.5;}
+ /* Six actual cards: three columns, two rows. Short mobile copy keeps narrow tiles readable. */
+ .index-page .le-full-copy {display:none;}
+ .index-page .le-compact-copy {display:inline;}
+ .index-page #portfolio .solution-grid,.index-page #clients .sector-grid {grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;}
+ .index-page #portfolio .solution-card {border-radius:11px;}
+ .index-page #portfolio .solution-visual {aspect-ratio:1.5;}
+ .index-page #portfolio .solution-copy {padding:8px 6px 10px;}
+ .index-page #portfolio .solution-category {font-size:9px;letter-spacing:0;line-height:1.2;margin-bottom:4px;overflow-wrap:anywhere;}
+ .index-page #portfolio .solution-copy h4 {font-size:12px;line-height:1.25;margin-bottom:4px;overflow-wrap:break-word;}
+ .index-page #portfolio .solution-copy p {font-size:11px;line-height:1.4;}
+ .index-page #mission-vision>.container>.row,.index-page #services>.container>.row,.index-page #stats .row {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:0;}
+ .index-page #mission-vision>.container>.row>div,.index-page #services>.container>.row>div,.index-page #stats .row>div {width:auto;max-width:none;min-width:0;margin:0;padding:0;}
+ .index-page #mission-vision .bg-white {position:relative;padding:14px 11px!important;border-radius:9px!important;background:#eaf5f8!important;box-shadow:0 3px 9px #203d5012!important;}
+ .index-page #mission-vision .row>div:nth-child(2) .bg-white {background:#eaf4ed!important;}
+ .index-page #mission-vision .bg-white::before {content:"";position:absolute;left:calc(50% - 21px);top:0;width:42px;height:11px;background:#d4c9a66b;transform:rotate(-4deg);border-radius:2px;}
+ .index-page #mission-vision .bg-white .d-flex {margin-bottom:9px!important;gap:7px;}
+ .index-page #mission-vision .bg-white i {font-size:20px!important;margin-right:0!important;}
+ .index-page #mission-vision h3 {font-size:17px;}
+ .index-page #mission-vision p {font-size:13px;line-height:1.5;}
+ .index-page #services>.container>.row {grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;}
+ .index-page #services .service-item {padding:10px 6px!important;border-radius:11px!important;text-align:center;min-width:0;}
+ .index-page #services .home-service-icon {width:33px;height:33px;font-size:17px;margin:0 auto;}
+ .index-page #services .service-item h3 {font-size:12px;line-height:1.25;margin:7px 0 5px;overflow-wrap:break-word;}
+ .index-page #services .service-item p {font-size:11px;line-height:1.4;margin:0;}
+ .index-page #features .benefit-list {grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;}
+ .index-page #features .benefit-card {flex-direction:column;gap:7px;padding:11px;border-radius:12px;}
+ .index-page #features .benefit-card h3 {font-size:14px;line-height:1.3;}
+ .index-page #features .benefit-card p {font-size:12px;line-height:1.5;}
+ .index-page #features .benefit-card .sector-icon,.index-page #clients .sector-icon {width:32px;height:32px;font-size:17px;border-radius:10px;}
+ .index-page #features .benefit-layout {gap:12px;}
+ .index-page #features .benefit-spotlight {display:grid;grid-template-columns:35% minmax(0,1fr);align-items:center;border-radius:13px;}
+ .index-page #features .benefit-copy {padding:12px 10px;}
+ .index-page #features .benefit-copy h3 {font-size:16px;margin:4px 0;}
+ .index-page #features .benefit-copy p {font-size:12px;margin-bottom:8px;}
+ .index-page #features .benefit-copy .commercial-action {padding:7px;font-size:11px;min-height:44px;}
+ .index-page #clients .sector-card {padding:10px 6px;border-radius:11px;}
+ .index-page #clients .sector-card h3 {font-size:12px;line-height:1.3;margin:7px 0 4px;overflow-wrap:anywhere;}
+ .index-page #clients .sector-card p {font-size:11px;line-height:1.4;margin-bottom:7px;}
+ .index-page #clients .sector-specialties {font-size:10px;line-height:1.35;padding-top:6px;overflow-wrap:anywhere;}
+ .index-page #clients .sector-contact {margin-top:12px;padding:12px;gap:8px;}
+ .index-page #stats .subheading {margin-bottom:12px;}
+ .index-page #stats .subheading h3 {font-size:23px;line-height:1.25;}
+ .index-page #stats .subheading p {font-size:13px;line-height:1.5;margin-bottom:8px;}
+ .index-page #stats .stats-item {padding:12px 8px;border:1px solid #ffffff28;border-radius:12px;background:#ffffff0e;}
+ .index-page #stats .stats-item span {font-size:clamp(17px,4.7vw,23px);white-space:normal;}
+ .index-page #stats .stats-item p {font-size:12px;line-height:1.4;margin-top:6px;}
+ .index-page #pricing .plan-grid {grid-template-columns:1fr;gap:9px;}
+ .index-page #pricing .commercial-plan {padding:13px;border-radius:13px;}
+ .index-page #pricing .plan-top {margin-bottom:6px;}
+ .index-page #pricing .commercial-icon {width:32px;height:32px;font-size:17px;border-radius:10px;}
+ .index-page #pricing .commercial-plan h3 {font-size:19px;margin-bottom:4px;}
+ .index-page #pricing .plan-description {font-size:13px;min-height:0;}
+ .index-page #pricing .plan-disclosure {margin:4px 0;}
+ .index-page #pricing .plan-disclosure summary {min-height:44px;}
+ .index-page #pricing .plan-divider {margin:4px 0 8px;}
+ .index-page #pricing .plan-features {gap:5px;}
+ .index-page #pricing .plan-features li {font-size:13px;}
+ .index-page #pricing .commercial-action {min-height:44px;padding:8px 12px;}
+ .index-page #faq .faq-layout {gap:12px;}
+ .index-page #faq .commercial-accordion {gap:7px;}
+ .index-page #faq .commercial-question {border-radius:11px;}
+ .index-page #faq .commercial-question summary {padding:10px;gap:7px;min-height:44px;grid-template-columns:26px minmax(0,1fr) 15px;font-size:13px;line-height:1.4;}
+ .index-page #faq .question-icon {width:26px;height:26px;font-size:14px;}
+ .index-page #faq .commercial-answer {padding:0 12px 12px 43px;}
+ .index-page #faq .commercial-answer p {font-size:13px;line-height:1.55;}
+ .index-page #faq .faq-support {display:grid;grid-template-columns:32% minmax(0,1fr);align-items:center;border-radius:13px;}
+ .index-page #faq .faq-support-copy {padding:12px 10px;}
+ .index-page #faq .faq-support-copy h3 {font-size:16px;line-height:1.3;margin:4px 0;}
+ .index-page #faq .faq-support-copy p {font-size:12px;margin-bottom:7px;}
+ .index-page #faq .commercial-action {padding:8px;font-size:12px;min-height:44px;}
+ .index-page #recent-posts .thinking-grid {grid-template-columns:1fr;gap:8px;}
+ .index-page #recent-posts .thinking-card {display:grid;grid-template-columns:34% minmax(0,1fr);align-items:stretch;border-radius:12px;}
+ .index-page #recent-posts .thinking-visual {aspect-ratio:auto;display:grid;place-items:center;}
+ .index-page #recent-posts .thinking-visual svg {height:auto;}
+ .index-page #recent-posts .thinking-copy {padding:10px;}
+ .index-page #recent-posts .thinking-copy h3 {font-size:14px;line-height:1.35;margin:4px 0 7px;}
+ .index-page #recent-posts .thinking-meta {font-size:11px;padding-top:6px;gap:5px;}
+ .index-page #contact {padding-block:24px!important;}
+ .index-page #contact .row {--bs-gutter-y:10px;}
+ .index-page #contact .info-item {padding:10px;border-radius:12px;align-items:center;gap:9px;}
+ .index-page #contact .info-item+.info-item {margin-top:8px;}
+ .index-page #contact .info-item i {width:36px;height:36px;font-size:17px;margin:0;}
+ .index-page #contact .info-item>div {min-width:0;}
+ .index-page #contact .info-item h3 {font-size:15px;margin:0 0 3px;}
+ .index-page #contact .info-item p {font-size:13px;line-height:1.4;margin:0;overflow-wrap:anywhere;}
+ .index-page #contact .php-email-form {padding:12px;border-radius:13px;margin:0;}
+ .index-page #contact .php-email-form .row {--bs-gutter-y:9px;}
+ .index-page #contact .php-email-form input:not([type=hidden]),.index-page #contact .php-email-form textarea {font-size:16px;padding:10px;min-height:44px;border-radius:10px;}
+ .index-page #contact .php-email-form textarea {min-height:105px;height:105px;}
+ .index-page #contact .php-email-form button {min-height:44px;padding:10px 16px;}
+ .index-page .studio-guide-launcher {bottom:max(10px,env(safe-area-inset-bottom));}
+}
+@media(max-width:767.98px) and (max-height:700px){
+ .index-page #hero:not(.le-film-open) .hero-visual {max-width:min(220px,calc(100svh * .29));}
+ .index-page #hero:not(.le-film-open) .hero-stage {gap:5px;padding-block:3px;}
+ .index-page #hero:not(.le-film-open) .hero-controls {margin-top:3px;}
+}
+@media(max-width:359px){
+ /* At 320px the long labels cannot fit three columns comfortably. */
+ .index-page #portfolio .solution-grid,.index-page #clients .sector-grid,.index-page #services>.container>.row {grid-template-columns:repeat(2,minmax(0,1fr));}
+}
+@media(prefers-reduced-motion:reduce){
+ .index-page #portfolio .project-rail {scroll-behavior:auto;}
+ .index-page #portfolio .project-rail-toggle {display:none;}
+}
