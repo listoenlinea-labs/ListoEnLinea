@@ -34,7 +34,7 @@
   <link href="assets/css/main.css" rel="stylesheet">
   <link href="assets/css/project-demos.css?v=7" rel="stylesheet">
   <link rel="stylesheet" href="assets/css/growth-assistant.css?v=2">
-  <link rel="stylesheet" href="assets/css/studio-experience.css?v=3">
+  <link rel="stylesheet" href="assets/css/studio-experience.css?v=5">
 </head>
 
 <body class="index-page">
@@ -78,6 +78,20 @@
 
     <!-- Hero Section -->
     <section id="hero" class="hero section le-premium-hero" aria-label="Soluciones digitales de Listo en Línea">
+      <div class="hero-light-rain" aria-hidden="true">
+        <span class="hero-light-track hero-light-mint" style="--light-x:5%;--light-time:12s;--light-delay:-6s;--light-size:2px;--light-tail:15px"></span>
+        <span class="hero-light-track" style="--light-x:13%;--light-time:19s;--light-delay:-15s;--light-size:3px;--light-tail:22px"></span>
+        <span class="hero-light-track" style="--light-x:21%;--light-time:15s;--light-delay:-3s;--light-size:2px;--light-tail:12px"></span>
+        <span class="hero-light-track hero-light-mint" style="--light-x:29%;--light-time:22s;--light-delay:-12s;--light-size:2px;--light-tail:26px"></span>
+        <span class="hero-light-track" style="--light-x:38%;--light-time:16s;--light-delay:-9s;--light-size:3px;--light-tail:18px"></span>
+        <span class="hero-light-track" style="--light-x:46%;--light-time:20s;--light-delay:-17s;--light-size:2px;--light-tail:14px"></span>
+        <span class="hero-light-track hero-light-mint" style="--light-x:54%;--light-time:14s;--light-delay:-4s;--light-size:2px;--light-tail:23px"></span>
+        <span class="hero-light-track" style="--light-x:62%;--light-time:21s;--light-delay:-10s;--light-size:3px;--light-tail:17px"></span>
+        <span class="hero-light-track" style="--light-x:70%;--light-time:17s;--light-delay:-13s;--light-size:2px;--light-tail:27px"></span>
+        <span class="hero-light-track hero-light-mint" style="--light-x:78%;--light-time:23s;--light-delay:-2s;--light-size:2px;--light-tail:13px"></span>
+        <span class="hero-light-track" style="--light-x:87%;--light-time:15s;--light-delay:-11s;--light-size:3px;--light-tail:20px"></span>
+        <span class="hero-light-track" style="--light-x:96%;--light-time:19s;--light-delay:-7s;--light-size:2px;--light-tail:24px"></span>
+      </div>
       <div id="hero-carousel" class="carousel slide carousel-fade" data-bs-interval="8000" aria-roledescription="carrusel">
         <div class="carousel-inner">
           <div class="carousel-item active hero-slide--1">
@@ -165,7 +179,8 @@
       </div>
 
       <div class="container">
-        <div class="row gy-4" data-le-reveal data-le-motion="card">
+        <div class="project-rail-tools"><span>Desliza para explorar</span><button type="button" class="project-rail-toggle" aria-controls="project-rail" aria-label="Pausar proyectos" aria-pressed="false"><i class="bi bi-pause-fill" aria-hidden="true"></i></button></div>
+        <div id="project-rail" class="row gy-4 project-rail" role="region" aria-label="Proyectos desarrollados" tabindex="0">
 
           <div class="col-lg-4 col-md-6">
             <article class="portfolio-item project-card rounded-4 overflow-hidden shadow-sm bg-white h-100">
@@ -255,8 +270,8 @@
               </div>
               <div class="solution-copy">
                 <span class="solution-category">Presencia digital</span>
-                <h4>Sitios web empresariales</h4>
-                <p>Presencia digital profesional para generar confianza, visibilidad y oportunidades de venta.</p>
+                <h4><span class="le-full-copy">Sitios web empresariales</span><span class="le-compact-copy">Sitios web</span></h4>
+                <p><span class="le-full-copy">Presencia digital profesional para generar confianza, visibilidad y oportunidades de venta.</span><span class="le-compact-copy">Presencia y ventas</span></p>
               </div>
             </article>
             <article class="solution-card solution-card--mobile">
@@ -270,8 +285,8 @@
               </div>
               <div class="solution-copy">
                 <span class="solution-category">Experiencia móvil</span>
-                <h4>Aplicaciones móviles</h4>
-                <p>Apps para mejorar interacción con clientes, agilizar procesos y llevar tu operación a cualquier lugar.</p>
+                <h4><span class="le-full-copy">Aplicaciones móviles</span><span class="le-compact-copy">Apps móviles</span></h4>
+                <p><span class="le-full-copy">Apps para mejorar interacción con clientes, agilizar procesos y llevar tu operación a cualquier lugar.</span><span class="le-compact-copy">Conecta con clientes</span></p>
               </div>
             </article>
             <article class="solution-card solution-card--systems">
@@ -282,8 +297,8 @@
               </div>
               <div class="solution-copy">
                 <span class="solution-category">Control operativo</span>
-                <h4>Sistemas internos</h4>
-                <p>Herramientas para organizar datos, controlar procesos y tener mayor claridad en la operación diaria.</p>
+                <h4><span class="le-full-copy">Sistemas internos</span><span class="le-compact-copy">Sistemas internos</span></h4>
+                <p><span class="le-full-copy">Herramientas para organizar datos, controlar procesos y tener mayor claridad en la operación diaria.</span><span class="le-compact-copy">Control operativo</span></p>
               </div>
             </article>
             <article class="solution-card solution-card--automation">
@@ -300,8 +315,8 @@
               </div>
               <div class="solution-copy">
                 <span class="solution-category">Flujos inteligentes</span>
-                <h4>Automatización de procesos</h4>
-                <p>Reducimos tareas repetitivas y mejoramos tiempos con soluciones hechas para tu flujo de trabajo.</p>
+                <h4><span class="le-full-copy">Automatización de procesos</span><span class="le-compact-copy">Automatización</span></h4>
+                <p><span class="le-full-copy">Reducimos tareas repetitivas y mejoramos tiempos con soluciones hechas para tu flujo de trabajo.</span><span class="le-compact-copy">Menos tareas</span></p>
               </div>
             </article>
             <article class="solution-card solution-card--analytics">
@@ -314,8 +329,8 @@
               </div>
               <div class="solution-copy">
                 <span class="solution-category">Inteligencia de negocio</span>
-                <h4>Dashboards y gestión de datos</h4>
-                <p>Organiza la información de tu negocio y conviértela en decisiones más claras y oportunas.</p>
+                <h4><span class="le-full-copy">Dashboards y gestión de datos</span><span class="le-compact-copy">Dashboards</span></h4>
+                <p><span class="le-full-copy">Organiza la información de tu negocio y conviértela en decisiones más claras y oportunas.</span><span class="le-compact-copy">Decisiones con datos</span></p>
               </div>
             </article>
             <article class="solution-card solution-card--consulting">
@@ -328,8 +343,8 @@
               </div>
               <div class="solution-copy">
                 <span class="solution-category">Estrategia y validación</span>
-                <h4>Consultoría y validación</h4>
-                <p>Te acompañamos desde la idea inicial con demos, pruebas y orientación para avanzar con confianza.</p>
+                <h4><span class="le-full-copy">Consultoría y validación</span><span class="le-compact-copy">Consultoría</span></h4>
+                <p><span class="le-full-copy">Te acompañamos desde la idea inicial con demos, pruebas y orientación para avanzar con confianza.</span><span class="le-compact-copy">Valida tus ideas</span></p>
               </div>
             </article>
           </div>
@@ -549,22 +564,22 @@
           <div class="col-lg-4 col-md-6" data-le-reveal data-le-motion="card">
             <div class="service-item position-relative h-100 bg-white shadow-sm rounded-4 p-4">
               <span class="home-service-icon home-service-icon--0"><i class="bi bi-lightbulb" aria-hidden="true"></i></span>
-              <h3>Consultoría tecnológica</h3>
-              <p>
+              <h3><span class="le-full-copy">Consultoría tecnológica</span><span class="le-compact-copy">Consultoría</span></h3>
+              <p><span class="le-full-copy">
                 Analizamos tu negocio, detectamos áreas de oportunidad y proponemos soluciones digitales alineadas a
                 tus procesos y objetivos.
-              </p>
+              </span><span class="le-compact-copy">Detecta oportunidades</span></p>
             </div>
           </div>
 
           <div class="col-lg-4 col-md-6" data-le-reveal data-le-motion="card">
             <div class="service-item position-relative h-100 bg-white shadow-sm rounded-4 p-4">
               <span class="home-service-icon home-service-icon--1"><i class="bi bi-window" aria-hidden="true"></i></span>
-              <h3>Desarrollo web a la medida</h3>
-              <p>
+              <h3><span class="le-full-copy">Desarrollo web a la medida</span><span class="le-compact-copy">Desarrollo web</span></h3>
+              <p><span class="le-full-copy">
                 Creamos sitios y plataformas web pensadas para mejorar tu presencia digital, generar confianza y
                 apoyar tus ventas.
-              </p>
+              </span><span class="le-compact-copy">Presencia digital</span></p>
             </div>
           </div>
 
@@ -574,44 +589,44 @@
                 <i class="bi bi-phone"></i>
               </div>-->
               <span class="home-service-icon home-service-icon--2"><i class="bi bi-phone" aria-hidden="true"></i></span>
-              <h3>Aplicaciones móviles</h3>
-              <p>
+              <h3><span class="le-full-copy">Aplicaciones móviles</span><span class="le-compact-copy">Apps móviles</span></h3>
+              <p><span class="le-full-copy">
                 Diseñamos apps funcionales y fáciles de usar para conectar mejor con tus clientes y optimizar
                 operaciones desde cualquier lugar.
-              </p>
+              </span><span class="le-compact-copy">Conecta con clientes</span></p>
             </div>
           </div>
 
           <div class="col-lg-4 col-md-6" data-le-reveal data-le-motion="card">
             <div class="service-item position-relative h-100 bg-white shadow-sm rounded-4 p-4">
               <span class="home-service-icon home-service-icon--3"><i class="bi bi-diagram-3" aria-hidden="true"></i></span>
-              <h3>Automatización de procesos</h3>
-              <p>
+              <h3><span class="le-full-copy">Automatización de procesos</span><span class="le-compact-copy">Automatización</span></h3>
+              <p><span class="le-full-copy">
                 Reducimos tareas manuales, errores y tiempos de operación mediante herramientas que hacen más
                 eficiente tu trabajo diario.
-              </p>
+              </span><span class="le-compact-copy">Optimiza procesos</span></p>
             </div>
           </div>
 
           <div class="col-lg-4 col-md-6" data-le-reveal data-le-motion="card">
             <div class="service-item position-relative h-100 bg-white shadow-sm rounded-4 p-4">
               <span class="home-service-icon home-service-icon--4"><i class="bi bi-bar-chart-line" aria-hidden="true"></i></span>
-              <h3>Gestión y organización de datos</h3>
-              <p>
+              <h3><span class="le-full-copy">Gestión y organización de datos</span><span class="le-compact-copy">Gestión de datos</span></h3>
+              <p><span class="le-full-copy">
                 Te ayudamos a estructurar mejor tu información para que puedas administrarla con control, claridad y
                 utilidad para la toma de decisiones.
-              </p>
+              </span><span class="le-compact-copy">Información clara</span></p>
             </div>
           </div>
 
           <div class="col-lg-4 col-md-6" data-le-reveal data-le-motion="card">
             <div class="service-item position-relative h-100 bg-white shadow-sm rounded-4 p-4">
               <span class="home-service-icon home-service-icon--5"><i class="bi bi-check2-circle" aria-hidden="true"></i></span>
-              <h3>Demos y pruebas sin costo</h3>
-              <p>
+              <h3><span class="le-full-copy">Demos y pruebas sin costo</span><span class="le-compact-copy">Demos y pruebas</span></h3>
+              <p><span class="le-full-copy">
                 Queremos que avances con confianza. Por eso ofrecemos acompañamiento, demostraciones y pruebas
                 iniciales para validar la solución adecuada.
-              </p>
+              </span><span class="le-compact-copy">Valida tu solución</span></p>
             </div>
           </div>
 
@@ -694,38 +709,38 @@
         <div class="sector-grid">
           <article class="sector-card sector-card--blue" data-le-reveal>
             <span class="sector-icon" aria-hidden="true"><i class="bi bi-building"></i></span>
-            <h3>Empresas y servicios</h3>
-            <p>Organiza tu operación, administración y presencia digital.</p>
+            <h3><span class="le-full-copy">Empresas y servicios</span><span class="le-compact-copy">Empresas</span></h3>
+            <p><span class="le-full-copy">Organiza tu operación, administración y presencia digital.</span><span class="le-compact-copy">Gestión y presencia</span></p>
             <span class="sector-specialties">Gestión · CRM · Sitios web</span>
           </article>
           <article class="sector-card sector-card--mint" data-le-reveal>
             <span class="sector-icon" aria-hidden="true"><i class="bi bi-heart-pulse"></i></span>
-            <h3>Salud y consultorios</h3>
-            <p>Centraliza agendas, expedientes y procesos administrativos con acceso por roles.</p>
+            <h3><span class="le-full-copy">Salud y consultorios</span><span class="le-compact-copy">Salud</span></h3>
+            <p><span class="le-full-copy">Centraliza agendas, expedientes y procesos administrativos con acceso por roles.</span><span class="le-compact-copy">Agenda y expedientes</span></p>
             <span class="sector-specialties">Agenda · Pacientes · Operación</span>
           </article>
           <article class="sector-card sector-card--sand" data-le-reveal>
             <span class="sector-icon" aria-hidden="true"><i class="bi bi-shop"></i></span>
-            <h3>Comercios y e-commerce</h3>
-            <p>Mejora la experiencia de compra y el seguimiento de tus ventas.</p>
+            <h3><span class="le-full-copy">Comercios y e-commerce</span><span class="le-compact-copy">Comercios</span></h3>
+            <p><span class="le-full-copy">Mejora la experiencia de compra y el seguimiento de tus ventas.</span><span class="le-compact-copy">Ventas y pedidos</span></p>
             <span class="sector-specialties">Catálogo · Pedidos · Analítica</span>
           </article>
           <article class="sector-card sector-card--blue" data-le-reveal>
             <span class="sector-icon" aria-hidden="true"><i class="bi bi-house-door"></i></span>
-            <h3>Fraccionamientos</h3>
-            <p>Facilita el control de cuotas, accesos, avisos y comunicación con residentes.</p>
+            <h3><span class="le-full-copy">Fraccionamientos</span><span class="le-compact-copy">Fraccionamientos</span></h3>
+            <p><span class="le-full-copy">Facilita el control de cuotas, accesos, avisos y comunicación con residentes.</span><span class="le-compact-copy">Cuotas y accesos</span></p>
             <span class="sector-specialties">Administración · Seguridad</span>
           </article>
           <article class="sector-card sector-card--lavender" data-le-reveal>
             <span class="sector-icon" aria-hidden="true"><i class="bi bi-tools"></i></span>
-            <h3>Industria y operaciones</h3>
-            <p>Digitaliza el control, la organización operativa y el seguimiento de tareas.</p>
+            <h3><span class="le-full-copy">Industria y operaciones</span><span class="le-compact-copy">Industria</span></h3>
+            <p><span class="le-full-copy">Digitaliza el control, la organización operativa y el seguimiento de tareas.</span><span class="le-compact-copy">Control operativo</span></p>
             <span class="sector-specialties">Inventario · Flujos · Reportes</span>
           </article>
           <article class="sector-card sector-card--mint" data-le-reveal>
             <span class="sector-icon" aria-hidden="true"><i class="bi bi-mortarboard"></i></span>
-            <h3>Educación y capacitación</h3>
-            <p>Simplifica la comunicación, el seguimiento y la experiencia digital.</p>
+            <h3><span class="le-full-copy">Educación y capacitación</span><span class="le-compact-copy">Educación</span></h3>
+            <p><span class="le-full-copy">Simplifica la comunicación, el seguimiento y la experiencia digital.</span><span class="le-compact-copy">Comunicación</span></p>
             <span class="sector-specialties">Portales · Comunicación</span>
           </article>
         </div>
@@ -794,8 +809,7 @@
             <span class="commercial-eyebrow plan-step">01 · Descubrir</span>
             <h3>Exploración</h3>
             <p class="plan-description">Ideal para entender tu negocio</p>
-            <div class="plan-divider"></div>
-            <ul class="plan-features"><li><i class="bi bi-check-circle-fill" aria-hidden="true"></i><span>Consultoría inicial</span></li><li><i class="bi bi-check-circle-fill" aria-hidden="true"></i><span>Revisión de necesidades</span></li><li><i class="bi bi-check-circle-fill" aria-hidden="true"></i><span>Especificación funcional</span></li><li><i class="bi bi-check-circle-fill" aria-hidden="true"></i><span>Propuesta de solución</span></li></ul>
+            <details class="plan-disclosure" open><summary>Qué incluye <i class="bi bi-chevron-down" aria-hidden="true"></i></summary><div class="plan-divider"></div><ul class="plan-features"><li><i class="bi bi-check-circle-fill" aria-hidden="true"></i><span>Consultoría inicial</span></li><li><i class="bi bi-check-circle-fill" aria-hidden="true"></i><span>Revisión de necesidades</span></li><li><i class="bi bi-check-circle-fill" aria-hidden="true"></i><span>Especificación funcional</span></li><li><i class="bi bi-check-circle-fill" aria-hidden="true"></i><span>Propuesta de solución</span></li></ul></details>
             <a class="commercial-action" href="#contact">Agenda tu visita <i class="bi bi-arrow-right" aria-hidden="true"></i></a>
           </article>
           <article class="commercial-plan commercial-plan--featured">
@@ -803,8 +817,7 @@
             <span class="commercial-eyebrow plan-step">02 · Construir</span>
             <h3>Solución a medida</h3>
             <p class="plan-description">Desarrollamos lo que tu negocio necesita</p>
-            <div class="plan-divider"></div>
-            <ul class="plan-features"><li><i class="bi bi-check-circle-fill" aria-hidden="true"></i><span>Consultoría y levantamiento de requerimientos</span></li><li><i class="bi bi-check-circle-fill" aria-hidden="true"></i><span>Especificación funcional detallada</span></li><li><i class="bi bi-check-circle-fill" aria-hidden="true"></i><span>Diseño y validación contigo</span></li><li><i class="bi bi-check-circle-fill" aria-hidden="true"></i><span>Desarrollo web o móvil</span></li><li><i class="bi bi-check-circle-fill" aria-hidden="true"></i><span>Soporte durante todo el proyecto</span></li></ul>
+            <details class="plan-disclosure" open><summary>Qué incluye <i class="bi bi-chevron-down" aria-hidden="true"></i></summary><div class="plan-divider"></div><ul class="plan-features"><li><i class="bi bi-check-circle-fill" aria-hidden="true"></i><span>Consultoría y levantamiento de requerimientos</span></li><li><i class="bi bi-check-circle-fill" aria-hidden="true"></i><span>Especificación funcional detallada</span></li><li><i class="bi bi-check-circle-fill" aria-hidden="true"></i><span>Diseño y validación contigo</span></li><li><i class="bi bi-check-circle-fill" aria-hidden="true"></i><span>Desarrollo web o móvil</span></li><li><i class="bi bi-check-circle-fill" aria-hidden="true"></i><span>Soporte durante todo el proyecto</span></li></ul></details>
             <a class="commercial-action commercial-action--primary" href="#contact">Solicitar propuesta <i class="bi bi-arrow-right" aria-hidden="true"></i></a>
           </article>
           <article class="commercial-plan">
@@ -812,8 +825,7 @@
             <span class="commercial-eyebrow plan-step">03 · Evolucionar</span>
             <h3>Acompañamiento</h3>
             <p class="plan-description">Optimiza, automatiza y escala tu negocio</p>
-            <div class="plan-divider"></div>
-            <ul class="plan-features"><li><i class="bi bi-check-circle-fill" aria-hidden="true"></i><span>Mejoras continuas</span></li><li><i class="bi bi-check-circle-fill" aria-hidden="true"></i><span>Soporte mensual</span></li><li><i class="bi bi-check-circle-fill" aria-hidden="true"></i><span>Optimización de procesos</span></li><li><i class="bi bi-check-circle-fill" aria-hidden="true"></i><span>Escalabilidad de la solución</span></li><li><i class="bi bi-check-circle-fill" aria-hidden="true"></i><span>Consultoría estratégica</span></li></ul>
+            <details class="plan-disclosure" open><summary>Qué incluye <i class="bi bi-chevron-down" aria-hidden="true"></i></summary><div class="plan-divider"></div><ul class="plan-features"><li><i class="bi bi-check-circle-fill" aria-hidden="true"></i><span>Mejoras continuas</span></li><li><i class="bi bi-check-circle-fill" aria-hidden="true"></i><span>Soporte mensual</span></li><li><i class="bi bi-check-circle-fill" aria-hidden="true"></i><span>Optimización de procesos</span></li><li><i class="bi bi-check-circle-fill" aria-hidden="true"></i><span>Escalabilidad de la solución</span></li><li><i class="bi bi-check-circle-fill" aria-hidden="true"></i><span>Consultoría estratégica</span></li></ul></details>
             <a class="commercial-action" href="#contact">Conocer opciones de soporte <i class="bi bi-arrow-right" aria-hidden="true"></i></a>
           </article>
         </div>
@@ -946,21 +958,21 @@
 
               <div class="row gy-4 gx-2">
                 <div class="col-md-6">
-                  <input type="text" name="name" class="form-control" placeholder="Tu nombre" required>
+                  <input type="text" name="name" class="form-control" aria-label="Tu nombre" autocomplete="name" placeholder="Tu nombre" required>
                 </div>
 
                 <div class="col-md-6">
-                  <input type="email" class="form-control" name="email" placeholder="Tu correo" required>
+                  <input type="email" class="form-control" name="email" aria-label="Tu correo" autocomplete="email" placeholder="Tu correo" required>
                 </div>
 
                 <div class="col-md-12">
                   <input type="text" class="form-control" name="asunto_empresa"
-                    placeholder="Nombre de tu empresa o asunto" required>
+                    aria-label="Nombre de tu empresa o asunto" placeholder="Nombre de tu empresa o asunto" required>
                 </div>
 
                 <div class="col-md-12">
                   <textarea class="form-control" name="message" rows="6"
-                    placeholder="Cuéntanos qué problema quieres resolver o qué tipo de solución necesitas"
+                    aria-label="Describe tu proyecto" placeholder="Cuéntanos qué problema quieres resolver o qué tipo de solución necesitas"
                     required></textarea>
                 </div>
 
@@ -1037,8 +1049,8 @@
   <script src="assets/js/growth-assistant.js?v=2" data-api="https://growth.listoenlinea.host/index.php" defer></script>
 
   <!-- Main JS File -->
-  <script src="assets/js/main.js?v=5" defer></script>
-  <script src="assets/js/studio-experience.js?v=3" defer></script>
+  <script src="assets/js/main.js?v=7" defer></script>
+  <script src="assets/js/studio-experience.js?v=5" defer></script>
 
   <script>
     document.addEventListener("DOMContentLoaded", () => {
