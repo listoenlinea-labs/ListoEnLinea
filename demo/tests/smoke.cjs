@@ -39,12 +39,19 @@ const assert = require('node:assert/strict');
   });
   const extended=await page.evaluate(async()=>{
    const api='https://demo.invalid/api';const post=(path,data)=>fetch(api+path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)}).then(r=>r.json());
-   const before=MISION_DEMO.getState();const debtor=before.casas.find(c=>c.paidThrough<new Date().getFullYear()*12+new Date().getMonth()),payer=before.casas.find(c=>c.paidThrough>=new Date().getFullYear()*12+new Date().getMonth());
-   const denied=await post('/casa-club/reservas',{casaId:debtor.id,fecha:'2026-12-15',nombre:'Evento de prueba'});
-   const allowed=await post('/casa-club/reservas',{casaId:payer.id,fecha:'2026-12-16',nombre:'Evento ficticio'});
-   const conflict=await post('/casa-club/reservas',{casaId:payer.id,fecha:'2026-12-16',nombre:'Otro evento'});
+   const before=MISION_DEMO.getState(),analysis=MISION_DEMO.getAnalysis();
+   const debtor=analysis.viviendas.find(v=>v.saldoPendiente>0);
+   const extras=new Set(analysis.viviendasConceptos.EXTRAORDINARIO.filter(v=>v.saldoPendiente===0).map(v=>v.casaId));
+   const payer=analysis.viviendas.find(v=>v.estatus==='PAGADO'&&extras.has(v.casaId));
+   if(!debtor||!payer)throw Error('Faltan viviendas de prueba');
+   const occupied=new Set(before.reservas.filter(r=>['PENDIENTE','APROBADA'].includes(r.estatus)).map(r=>r.fecha));
+   const date=Array.from({length:30},(_,i)=>new Date(Date.now()+(i+2)*86400000).toISOString().slice(0,10)).find(d=>!occupied.has(d));
+   if(!date)throw Error('No hay fecha libre');
+   const denied=await post('/casa-club/reservas',{casaId:debtor.casaId,fecha:date,nombre:'Evento de prueba'});
+   const allowed=await post('/casa-club/reservas',{casaId:payer.casaId,fecha:date,nombre:'Evento ficticio'});
+   const conflict=await post('/casa-club/reservas',{casaId:payer.casaId,fecha:date,nombre:'Otro evento'});
    const isolation=await fetch('https://api-misionjardines.listoenlinea.host/api/auth/me').then(()=>false,()=>true);
-   return {denied:denied.ok===false,allowed:allowed.ok===true,conflict:conflict.ok===false,isolation};
+   return {denied:denied.ok===false&&denied.codigo==='ADEUDOS_RESERVA',allowed:allowed.ok===true,conflict:conflict.ok===false,isolation};
   });
   console.log('MISION EXTENDED',extended);
   assert.deepEqual(extended,{denied:true,allowed:true,conflict:true,isolation:true});
@@ -67,7 +74,7 @@ const assert = require('node:assert/strict');
   assert.equal(diagnostics.filter(d=>d.errors.length>0).length,0,'Errores JavaScript en pantallas: '+JSON.stringify(diagnostics.filter(d=>d.errors.length)));
 
   await page.goto('http://127.0.0.1:8765/index.html#portfolio');
-  for(const label of ['Floristería Magno','Dra. Yerena Riso','Misión Jardines']){
+  for(const label of ['Floristería Magno','Dra. Yerena Riso','Fraccionamiento Demo']){
    await page.locator('[data-project-details="'+label+'"]').click();
    await page.locator('#projectDetailsModal.show').waitFor();
    const title=await page.locator('#projectDetailsTitle').textContent();
