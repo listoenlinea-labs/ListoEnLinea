@@ -145,7 +145,7 @@
       'IntersectionObserver' in window &&
       !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
     const selector = '[data-le-reveal], .index-page main > section:not(#hero) > .section-title, .index-page main > section:not(#hero) > .commercial-heading, #about .bg-white, #mission-vision .bg-white, #services .service-item, #portfolio .solution-card, #pricing .commercial-plan, #recent-posts .thinking-card, #faq .commercial-question, #faq .faq-support';
-    const candidates = Array.from(document.querySelectorAll(selector)).filter(el => !el.closest('[data-aos]'));
+    const candidates = Array.from(document.querySelectorAll(selector)).filter(el => !el.closest('[data-aos], #hero'));
     // Avoid moving nested containers twice; prefer individual cards over a wrapper.
     const items = candidates.filter(el => !candidates.some(other => other !== el && el.contains(other)));
     const siblings = new Map();
