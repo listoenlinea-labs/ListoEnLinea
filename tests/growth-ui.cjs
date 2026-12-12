@@ -6,6 +6,13 @@ const { chromium } = require('playwright');
   try {
     for (const [width,height] of [[1440,900],[1280,800],[390,844],[320,640]]) {
       const page = await browser.newPage({viewport:{width,height}});
+      await page.addInitScript(()=>{
+        window.__guideAudio = {spoken:[], cancelled:0};
+        Object.defineProperty(window,'speechSynthesis',{configurable:true,value:{
+          getVoices:()=>[{lang:'es-MX',localService:true}], speak:u=>window.__guideAudio.spoken.push(u.text), cancel:()=>window.__guideAudio.cancelled++
+        }});
+        window.SpeechSynthesisUtterance=class {constructor(text){this.text=text;}};
+      });
       await page.route('https://fonts.googleapis.com/**', r=>r.abort());
       await page.route('https://fonts.gstatic.com/**', r=>r.abort());
       await page.route('https://growth.listoenlinea.host/index.php?action=chat', r=>{
@@ -58,6 +65,40 @@ const { chromium } = require('playwright');
       assert(!(await play.isVisible()));
       assert.equal(heroPhotoRequests.length,0);
       await page.evaluate(()=>window.scrollTo({top:0,behavior:'instant'}));
+      const power=hero.locator('.studio-power');
+      await power.click();
+      assert.equal(await power.getAttribute('aria-pressed'),'false');
+      assert.equal(await hero.locator('.carousel-item.active .hero-art').evaluate(el=>getComputedStyle(el).visibility),'hidden');
+      assert(await hero.locator('.carousel-item.active .hero-copy').isVisible());
+      await power.click();
+      assert.equal(await power.getAttribute('aria-pressed'),'true');
+      assert.equal(await hero.locator('.carousel-item.active .hero-art').evaluate(el=>getComputedStyle(el).visibility),'visible');
+      assert.equal(await page.locator('#explore .studio-path').count(),4);
+      assert.equal(await page.locator('#explore .studio-path[href="demo/clinica-dental.html"]').count(),1);
+      assert.equal(await page.locator('#explore .studio-path[href="demo/fraccionamiento.html"]').count(),1);
+      const guide=page.locator('#studio-guide');
+      const guideButton=page.locator('.studio-guide-launcher');
+      await guideButton.click();
+      assert(await guide.isVisible());
+      const bounds=await guide.boundingBox();
+      assert(bounds.x>=0&&bounds.y>=0&&bounds.x+bounds.width<=width+1&&bounds.y+bounds.height<=height+1,'guide fits');
+      assert.equal(await page.evaluate(()=>window.__guideAudio.spoken.length),0,'no unsolicited speech');
+      await guide.getByRole('button',{name:'Activar voz'}).click();
+      assert.equal(await page.evaluate(()=>window.__guideAudio.spoken.length),1);
+      await guide.getByRole('button',{name:'Siguiente'}).click();
+      assert.equal(await guide.locator('[data-guide-step]').textContent(),'02 / 04');
+      assert.equal(await page.evaluate(()=>window.__guideAudio.spoken.length),2);
+      await guide.getByRole('button',{name:'Silenciar voz'}).click();
+      const count=await page.evaluate(()=>window.__guideAudio.cancelled);
+      assert(count>=2,'mute cancels speech');
+      await guide.getByRole('button',{name:'Siguiente'}).click();
+      assert.equal(await page.evaluate(()=>window.__guideAudio.spoken.length),2,'muted step stays silent');
+      assert.equal(await guide.locator('.studio-guide-link').getAttribute('href'),'#portfolio');
+      await guide.getByRole('button',{name:'Activar voz'}).click();
+      await guide.getByRole('button',{name:'Cerrar guía'}).click();
+      assert(!(await guide.isVisible()));
+      assert(await guideButton.isVisible());
+      assert(await page.evaluate(()=>window.__guideAudio.cancelled)>count,'close cancels speech');
       await launcher.click();
       const dialog=page.locator('#le-growth-chat');
       await dialog.waitFor({state:'visible'});
