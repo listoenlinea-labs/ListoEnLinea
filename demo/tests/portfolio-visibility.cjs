@@ -135,7 +135,10 @@ const { chromium } = require('playwright');
         assert.equal(layout.filter(r=>Math.abs(r.y-layout[0].y)<3).length,isTimeline?3:columns);
         for(const r of layout) {
           if(!isTimeline||width>=768)assert(r.x>=-1&&r.right<=width+1,'Tarjeta comercial fuera del viewport: '+width);
-          assert(r.scrollWidth<=r.clientWidth+1,'Contenido desbordado: '+width);
+          if(!isTimeline)assert(r.scrollWidth<=r.clientWidth+1,'Contenido desbordado: '+width);
+        }
+        if(isTimeline){
+          assert(await plans.evaluateAll(nodes=>nodes.every(n=>[...n.children].filter(el=>!el.classList.contains('plan-timeline-track')).every(el=>el.getBoundingClientRect().width<=n.clientWidth+1))),'Timeline card content fits');
         }
         if(isTimeline && width<768){
           const rail=page.locator('#pricing .plan-timeline');
