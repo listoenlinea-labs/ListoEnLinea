@@ -1,12 +1,10 @@
 (() => {
   'use strict';
   const hero = document.querySelector('.index-page #hero-carousel');
-  const consoleBar = document.querySelector('[data-studio-console]');
   const panel = document.querySelector('[data-studio-guide]');
-  if (!hero || !consoleBar || !panel) return;
+  if (!hero || !panel) return;
   const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
   const section = hero.closest('#hero');
-  const rotation = hero.querySelector('.hero-rotation');
   const trigger = hero.querySelector('.hero-play');
   const film = section.querySelector('#hero-film');
   const video = film.querySelector('video');
@@ -16,16 +14,13 @@
   const scenes = [...reel.querySelectorAll('[data-reel-scene]')];
   const progress = reel.querySelector('.reel-progress');
   const carousel = window.bootstrap?.Carousel.getOrCreateInstance(hero, {ride:false,pause:false,interval:8000});
-  let inView = true, hovered = false, focused = false, userPaused = false;
+  let inView = true, hovered = false, focused = false;
   let filmOpen = false, filmPaused = false, elapsed = 0, last = 0, frame = 0, mediaGeneration = 0, sceneIndex = -1;
   const reelLength = 24000;
   function syncMotion() {
-    const allowed = inView && !document.hidden && !filmOpen && !userPaused && !motion.matches;
-    section.classList.toggle('le-motion-live', allowed);
+    const allowed = inView && !document.hidden && !filmOpen && !motion.matches;
+    section.classList.toggle('le-motion-live', allowed && !hovered && !focused);
     if (allowed && !hovered && !focused) carousel?.cycle(); else carousel?.pause();
-    rotation.setAttribute('aria-label', userPaused ? 'Reanudar movimiento' : 'Pausar movimiento');
-    rotation.title = rotation.getAttribute('aria-label');
-    rotation.firstElementChild.className = userPaused ? 'bi bi-play-fill' : 'bi bi-pause-fill';
   }
   // Only annotate small SVG primitives, not transformed parent groups.
   hero.querySelectorAll('.hero-art').forEach(svg => {
@@ -34,7 +29,6 @@
     });
     [...svg.querySelectorAll('circle')].filter(r=>Number(r.getAttribute('r'))>=3&&Number(r.getAttribute('r'))<=5).slice(-3).forEach(r=>r.classList.add('le-dot-motion'));
   });
-  rotation.addEventListener('click',()=>{userPaused=!userPaused;syncMotion();});
   hero.addEventListener('pointerenter',()=>{hovered=true;syncMotion();});
   hero.addEventListener('pointerleave',()=>{hovered=false;syncMotion();});
   hero.addEventListener('focusin',()=>{focused=true;syncMotion();});
@@ -55,7 +49,6 @@
     line.addEventListener('animationend',()=>boot.remove(),{once:true});
     setTimeout(()=>boot.remove(),1000);
   }
-  consoleBar.hidden=false;
   syncMotion();
   function syncFilmButton() {
     film.classList.toggle('is-paused',filmPaused);
@@ -109,7 +102,13 @@
     if(filmOpen)return;
     if(!panel.hidden)hide(false);
     filmOpen=true;filmPaused=false;elapsed=0;sceneIndex=-1;
+    const header = document.getElementById('header');
+    section.style.setProperty('--film-header', Math.ceil(header?.getBoundingClientRect().height || 0)+'px');
+    section.classList.add('le-film-open');
+    document.body.classList.add('le-film-view');
     film.hidden=false;hero.inert=true;trigger.setAttribute('aria-expanded','true');
+    // Align the whole presentation below the fixed navigation, including on small screens.
+    window.scrollTo({top:Math.max(0,window.scrollY+section.getBoundingClientRect().top),behavior:motion.matches?'instant':'smooth'});
     reel.hidden=false;video.hidden=true;film.classList.remove('is-video');drawReel();
     syncMotion();resumeFilm();filmClose.focus({preventScroll:true});
     const token=++mediaGeneration;
@@ -124,8 +123,8 @@
     if(!filmOpen)return;
     mediaGeneration++;pauseFilm();filmOpen=false;
     video.removeAttribute('src');video.load();video.hidden=true;
-    film.hidden=true;film.classList.remove('is-video');hero.inert=false;trigger.setAttribute('aria-expanded','false');
-    if(restoreFocus)trigger.focus({preventScroll:true});
+    film.hidden=true;film.classList.remove('is-video');section.classList.remove('le-film-open');document.body.classList.remove('le-film-view');hero.inert=false;trigger.setAttribute('aria-expanded','false');
+    if(restoreFocus){trigger.focus({preventScroll:true});trigger.scrollIntoView({block:'nearest',behavior:motion.matches?'instant':'smooth'});}
     syncMotion();
   }
   trigger.addEventListener('click',openFilm);
@@ -196,17 +195,17 @@
     if(version!==generation||!voiceOn||panel.hidden||document.hidden)return;
     if(!speech){voiceOn=false;syncVoice();note.textContent='No hay voz disponible. Puedes leer todos los pasos.';return;}
     const utterance = new SpeechSynthesisUtterance(step.title + ' ' + step.text);
-    utterance.lang='es-MX';utterance.rate=.93;utterance.pitch=.88;
+    utterance.lang='es-MX';utterance.rate=.96;utterance.pitch=1;
     const voices=speech.getVoices().filter(v=>/^es(?:-|$)/i.test(v.lang));
     const rank=v=>{
       const name=v.name||'';
       const male=/jorge|diego|raul|raúl|pablo|alvaro|álvaro|carlos|andres|andrés|alejandro|miguel|juan|daniel|enrique|rodrigo|gonzalo|male|masculin/i.test(name);
       const quality=/natural|neural|premium|enhanced/i.test(name);
-      return (male?100:0)+(quality?35:0)+(/^es-MX$/i.test(v.lang)?30:/^es-US$/i.test(v.lang)?18:0)+(v.localService?4:0);
+      return (male?100:0)+(quality?65:0)+(/^es-MX$/i.test(v.lang)?40:/^es-US$/i.test(v.lang)?24:0)+(v.localService?4:0);
     };
     const preferred=voices.sort((a,b)=>rank(b)-rank(a))[0];
-    if(preferred){utterance.voice=preferred;utterance.lang=preferred.lang;}
-    note.textContent='Voz sintética del dispositivo; la calidad depende del navegador.';
+    if(preferred){utterance.voice=preferred;utterance.lang=preferred.lang; if(!/natural|neural|premium|enhanced/i.test(preferred.name||'')) utterance.pitch=.96;}
+    note.textContent='Voz del dispositivo · la calidad depende de las voces instaladas.';
     utterance.onend = () => { if (version === generation) spoken = null; };
     utterance.onerror = () => {
       if (version !== generation) return;
