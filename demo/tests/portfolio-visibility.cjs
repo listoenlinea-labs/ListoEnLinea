@@ -148,6 +148,57 @@ const { chromium } = require('playwright');
     }
     await plans.last().locator('a').click();
     assert.equal(new URL(page.url()).hash,'#contact');
+
+    // Sector cards and benefits use actual readable text and independent layouts.
+    const sectors = page.locator('#clients .sector-card');
+    const benefits = page.locator('#features .benefit-card');
+    assert.deepEqual(await sectors.locator('h3').allTextContents(), [
+      'Empresas y servicios','Salud y consultorios','Comercios y e-commerce',
+      'Fraccionamientos','Industria y operaciones','Educación y capacitación'
+    ]);
+    assert.equal(await benefits.count(),4);
+    assert.equal(await page.locator('#features .benefit-visual svg').count(),1);
+    assert.equal(await page.locator('#features img').count(),0);
+    assert.equal(await page.locator('#clients .sector-contact a[href="#contact"], #features .benefit-copy a[href="#contact"]').count(),2);
+    for(const [width,cols] of [[1440,3],[768,2],[390,1],[320,1]]) {
+      await page.setViewportSize({width,height:900});
+      await sectors.first().scrollIntoViewIfNeeded();
+      const layout=await sectors.evaluateAll(nodes=>nodes.map(el=>{
+        const b=el.getBoundingClientRect();
+        return {x:b.x,right:b.right,y:b.y,scroll:el.scrollWidth,client:el.clientWidth};
+      }));
+      assert.equal(layout.filter(r=>Math.abs(r.y-layout[0].y)<3).length,cols);
+      for(const r of layout)assert(r.x>=-1&&r.right<=width+1&&r.scroll<=r.client+1,'Sector fuera de pantalla: '+width);
+      const features=await page.locator('#features .benefit-layout').evaluate(el=>({
+        columns:getComputedStyle(el).gridTemplateColumns.split(' ').length,
+        width:el.clientWidth,scroll:el.scrollWidth
+      }));
+      assert.equal(features.columns,width>=992?2:1);
+      assert(features.scroll<=features.width+1);
+      assert.equal(await sectors.first().evaluate(el=>getComputedStyle(el).animationName),'none');
+    }
+    const motionPage=await browser.newPage({viewport:{width:1280,height:800},reducedMotion:'no-preference'});
+    await motionPage.addInitScript(()=>{
+      window.__leAnimationStarts=[];
+      document.addEventListener('animationstart', e=>{
+        if(e.animationName==='le-polished-reveal')window.__leAnimationStarts.push(e.target);
+      });
+    });
+    await motionPage.goto('http://127.0.0.1:8765/index.html', {waitUntil:'domcontentloaded'});
+    const revealCard=motionPage.locator('#clients .sector-card').first();
+    await revealCard.scrollIntoViewIfNeeded();
+    await motionPage.waitForFunction(()=>window.__leAnimationStarts.includes(document.querySelector('#clients .sector-card')));
+    await motionPage.waitForFunction(()=>!document.querySelector('#clients .sector-card').classList.contains('le-reveal-active'));
+    await motionPage.evaluate(()=>window.scrollTo({top:0,behavior:'instant'}));
+    await revealCard.scrollIntoViewIfNeeded();
+    assert.equal(await motionPage.evaluate(()=>window.__leAnimationStarts.filter(e=>e===document.querySelector('#clients .sector-card')).length),1);
+    await motionPage.close();
+    const staticPage=await browser.newPage({javaScriptEnabled:false});
+    await staticPage.goto('http://127.0.0.1:8765/index.html#clients',{waitUntil:'domcontentloaded'});
+    assert.equal(await staticPage.locator('#clients .sector-card').first().evaluate(el=>getComputedStyle(el).opacity),'1');
+    assert.equal(await staticPage.locator('#features .benefit-card').first().evaluate(el=>getComputedStyle(el).opacity),'1');
+    await staticPage.close();
+    console.log('PASS — responsive sectors, benefits, one-shot motion and no-JS fallback');
   } finally {
     await browser.close();
   }
