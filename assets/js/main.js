@@ -139,6 +139,26 @@
     window.addEventListener('load', aosInit);
   }
 
+  // Homepage progressive enhancement: reveal each eligible element only once.
+  // No hidden initial state, no load event, no per-scroll work, and no network.
+  if (document.body.classList.contains('index-page') &&
+      'IntersectionObserver' in window &&
+      !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    const selector = '[data-le-reveal], #portfolio .solution-card, #pricing .commercial-plan, #recent-posts .thinking-card, #faq .commercial-question, #faq .faq-support';
+    const items = Array.from(document.querySelectorAll(selector)).filter(el =>
+      !el.closest('[data-aos]'));
+    const reveal = new IntersectionObserver((entries, observer) => {
+      for (const entry of entries) {
+        if (!entry.isIntersecting) continue;
+        const el = entry.target;
+        observer.unobserve(el);
+        el.classList.add('le-reveal-active');
+        el.addEventListener('animationend', () => el.classList.remove('le-reveal-active'), { once: true });
+      }
+    }, { threshold: 0.12 });
+    items.forEach(el => reveal.observe(el));
+  }
+
   /**
    * Auto generate the carousel indicators
    */
