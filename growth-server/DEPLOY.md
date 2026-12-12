@@ -36,3 +36,34 @@ Cookie Secure/HttpOnly/SameSite Strict, CSRF, consultas parametrizadas, límites
 bash growth-server/tests/smoke.sh
 ```
 El test crea un entorno temporal con config privada, prueba login sin API, acceso, consentimiento y permisos. No utiliza datos de producción.
+
+## Actualización del centro de control (dashboard y recuperación)
+Respaldar la base de datos y configuración en una ubicación privada antes de actualizar. Sustituir únicamente public_html/index.php por growth-server/index.php de la revisión aprobada. Las nuevas tablas se crean automáticamente sin eliminar los prospectos. Mantener permisos 700/600 y HTTPS. Los cambios de login, gráficas y CRM no requieren variables nuevas.
+
+### Recuperación por correo
+Añadir al array existente de config.php, sin eliminar las cinco claves actuales:
+```php
+'GROWTH_RESET_EMAIL' => '', // buzón administrativo previamente verificado por los socios
+'GROWTH_RESET_FROM' => '', // remitente autorizado por el hosting
+```
+Confirmar que PHP mail() esté permitido y que el remitente esté autorizado y tenga SPF/DKIM apropiados. Probar entrega real, incluyendo spam. El destinatario no puede ser elegido por el solicitante. El enlace vence en 15 minutos, usa token aleatorio almacenado como hash, es de un solo uso y cambia el hash activo en SQLite (no la contraseña original ni config.php). El cambio invalida las sesiones anteriores en su siguiente solicitud. Cambiar GROWTH_ADMIN_1_HASH mediante SSH invalida la sustitución de contraseña en BD y recupera el control. Los respaldos de SQLite contienen hashes y mensajes privados, protegerlos. Restringir y evitar retener query strings con tokens en logs. Si mail() falla, usar recuperación por SSH, no debilitar permisos. No configurar un buzón que no controlen los socios.
+
+### IA y Meta
+El botón Probar conexión de OpenAI realiza una solicitud pequeña de Responses API y puede tener costo. Se guarda únicamente resultado y fecha, no token ni respuesta. El dashboard distingue una respuesta real del chat de un registro de prospecto. La facturación es independiente de ChatGPT. Configurar un identificador de modelo habilitado en el proyecto.
+
+Para Meta, crear/configurar la aplicación de la empresa en https://developers.facebook.com/apps/ y obtener credenciales del negocio correcto (no reutilizar tokens de clientes). El alcance inicial utiliza Instagram profesional vinculado a una página de Facebook y el flujo Graph con Facebook Login; no Instagram Login independiente. Agregar las claves siguientes al array privado, únicamente cuando se tengan los valores reales:
+```php
+'GROWTH_META_API_VERSION' => '', // versión Graph admitida por la app, formato vNN.N
+'GROWTH_WA_TOKEN' => '',
+'GROWTH_WA_PHONE_ID' => '',
+'GROWTH_META_PAGE_TOKEN' => '',
+'GROWTH_FB_PAGE_ID' => '',
+'GROWTH_IG_ACCOUNT_ID' => '',
+'GROWTH_META_APP_SECRET' => '',
+'GROWTH_META_VERIFY_TOKEN' => '', // aleatorio, al menos 24 caracteres
+'GROWTH_META_INBOX_ENABLED' => '0',
+```
+Las pruebas autenticadas GET a Graph verifican acceso al ID, no envío de mensajes ni aprobación completa. Nunca mostrar tokens en capturas. Preparar el aviso de privacidad, accesos y política de retención antes de habilitar la bandeja. El webhook asume una sola app Meta (mismo App Secret). URL: https://growth.listoenlinea.host/index.php?action=meta_webhook . Habilitar con valor '1', registrar URL/token en Meta, suscribir mensajes de WhatsApp, Page y/o Instagram según productos y permisos disponibles. Se verifica firma HMAC del cuerpo, cuenta destinataria, texto, fecha y duplicados. Los mensajes de texto se guardan en SQLite privada; se descartan adjuntos y mensajes de eco. Se purgan mensajes de más de 30 días al abrir el panel o recibir un webhook; configurar purga programada y política de respaldos si se necesita retención estricta. La bandeja permite marcar atendidos, no enviar respuestas, publicar contenido ni convertir contactos en prospectos sin consentimiento. La atención saliente/automática requiere implementación y aprobación adicional. No declarar canal operativo solo porque pasó prueba de credenciales: probar webhook con mensaje de una cuenta autorizada.
+
+### Pruebas
+CI comprueba recuperación con correo simulado (no se envía correo real), invalidación del token, cambio de contraseña y webhook firmado con deduplicación. La entrega real del correo, las credenciales y autorización de Meta/OpenAI y el despliegue Hostinger requieren verificación en ese entorno. Probar en ventana privada y conservar una sesión SSH de recuperación.
