@@ -557,7 +557,7 @@
  .index-page #explore .studio-proof {display:none;}
  .index-page #pricing .plan-timeline-hint {display:flex;align-items:center;gap:7px;font-size:12px;color:#526975;margin:0 0 6px;}
  .index-page #pricing .plan-timeline {
-   --timeline-gap:10px;grid-template-columns:repeat(3,minmax(0,80%));
+   --timeline-gap:10px;grid-template-columns:repeat(3,80%);
    overflow-x:auto;overflow-y:hidden;scroll-snap-type:x proximity;overscroll-behavior-x:contain;
    padding:46px 2px 10px;scroll-padding-inline:2px;scrollbar-width:thin;scrollbar-color:#9abcc9 transparent;
    align-items:start;
