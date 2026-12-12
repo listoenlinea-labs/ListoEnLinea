@@ -586,3 +586,6 @@
  .index-page #contact .contact-info-grid .info-item p {font-size:12px;line-height:1.5;}
  .index-page #contact .contact-info-grid .info-item a {overflow-wrap:anywhere;}
 }
+
+/* The timeline line and nodes animate; the stage cards remain aligned. */
+.index-page #pricing .plan-timeline .commercial-plan.le-reveal-active {animation:none;}
