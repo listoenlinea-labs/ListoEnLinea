@@ -22,6 +22,8 @@
     // Keep the screen and background alive when the pointer rests over the artwork.
     // Keyboard focus, reduced motion, a hidden tab or the film still pause decoration.
     section.classList.toggle('le-motion-live', allowed && !focused);
+    // A slide selected by keyboard or touch must still draw its chart from the start.
+    section.classList.toggle('le-chart-live', allowed);
     if (allowed && !hovered && !focused) carousel?.cycle(); else carousel?.pause();
   }
   // Only annotate small SVG primitives, not transformed parent groups.
@@ -70,7 +72,7 @@
     if(!filmOpen||filmPaused||!video.hidden)return;
     if(last)elapsed=Math.min(reelLength,elapsed+Math.min(100,now-last));
     last=now;drawReel();
-    if(elapsed>=reelLength){filmPaused=true;syncFilmButton();last=0;return;}
+    if(elapsed>=reelLength){closeFilm();return;}
     frame=requestAnimationFrame(tick);
   }
   function pauseFilm(){
@@ -141,7 +143,7 @@
   });
   video.addEventListener('play',()=>{if(filmOpen&&!video.hidden){filmPaused=false;syncFilmButton();}});
   video.addEventListener('pause',()=>{if(filmOpen&&!video.hidden){filmPaused=true;syncFilmButton();}});
-  video.addEventListener('ended',()=>{if(filmOpen){filmPaused=true;syncFilmButton();}});
+  video.addEventListener('ended',()=>{if(filmOpen&&!video.hidden)closeFilm();});
   document.addEventListener('visibilitychange',()=>{if(document.hidden&&filmOpen)pauseFilm();syncMotion();});
   window.addEventListener('pagehide',()=>{if(filmOpen)closeFilm(false);});
 
