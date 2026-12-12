@@ -16,7 +16,7 @@
 
   <!-- Performance preload -->
   <link rel="preload" as="image" href="assets/img/logo_listo_white.png">
-  <link rel="preload" as="image" href="assets/img/hero-carousel/hero-carousel-1.jpg">
+  <link rel="preload" as="image" href="assets/img/hero-carousel/hero-carousel-1.jpg" fetchpriority="high">
 
   <!-- Google Fonts -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -33,7 +33,7 @@
   <!-- Main CSS File -->
   <link href="assets/css/main.css" rel="stylesheet">
   <link href="assets/css/project-demos.css?v=3" rel="stylesheet">
-  <link rel="stylesheet" href="assets/css/growth-assistant.css">
+  <link rel="stylesheet" href="assets/css/growth-assistant.css?v=2">
 </head>
 
 <body class="index-page">
@@ -63,7 +63,12 @@
         <i class="mobile-nav-toggle d-xl-none bi bi-list"></i>
       </nav>
 
-      <a class="cta-btn" href="#contact">Contáctanos</a>
+      <div class="le-growth-header-actions">
+        <button id="le-growth-launcher" class="le-growth-launcher" type="button" aria-label="Abrir asistente de Listo en Línea" aria-haspopup="dialog" aria-expanded="false" disabled>
+          <i class="bi bi-chat-dots-fill" aria-hidden="true"></i><span aria-hidden="true">IA</span>
+        </button>
+        <a class="cta-btn" href="#contact">Contáctanos</a>
+      </div>
 
     </div>
   </header>
@@ -76,7 +81,7 @@
       <div id="hero-carousel" class="carousel slide carousel-fade" data-bs-ride="carousel" data-bs-interval="5000">
 
         <div class="carousel-item active">
-          <div class="carousel-bg" style="background-image: url('assets/img/hero-carousel/hero-carousel-1.jpg');"></div>
+          <img class="carousel-bg" src="assets/img/hero-carousel/hero-carousel-1.jpg" alt="" aria-hidden="true" loading="eager" fetchpriority="high" decoding="async">
 
           <div class="carousel-container text-center">
             <h2>Desarrollamos software a la medida de tu negocio</h2>
@@ -90,7 +95,7 @@
 
         <div class="carousel-item">
           <img src="assets/img/hero-carousel/hero-carousel-2.jpg" alt="Aplicaciones móviles para negocios"
-            loading="lazy" decoding="async">
+            loading="lazy" decoding="async" fetchpriority="low">
           <div class="carousel-container">
             <h2>Lleva tu negocio al siguiente nivel con apps móviles</h2>
             <p>
@@ -103,7 +108,7 @@
 
         <div class="carousel-item">
           <img src="assets/img/hero-carousel/hero-carousel-3.jpg" alt="Soluciones digitales a la medida" loading="lazy"
-            decoding="async">
+            decoding="async" fetchpriority="low">
           <div class="carousel-container">
             <h2>Diseñamos soluciones, no solo aplicaciones</h2>
             <p>
@@ -405,7 +410,7 @@
 
     <!-- Call To Action Section -->
     <section id="call-to-action" class="call-to-action section dark-background">
-      <img src="assets/img/cta-bg.jpg" alt="Tecnología para negocios" loading="lazy" decoding="async">
+      <img src="assets/img/cta-bg.jpg" alt="Tecnología para negocios" loading="lazy" decoding="async" fetchpriority="low">
 
       <div class="container">
         <div class="row align-items-center" data-aos="zoom-in" data-aos-delay="100">
@@ -438,7 +443,7 @@
 
           <div class="features-image col-lg-6 order-lg-2" data-aos="fade-up" data-aos-delay="100">
             <img src="assets/img/features-bg.jpg" alt="Soluciones digitales a la medida" loading="lazy"
-              decoding="async">
+              decoding="async" fetchpriority="low">
           </div>
 
           <div class="col-lg-6 order-lg-1">
@@ -528,7 +533,7 @@
 
     <!-- Stats Section -->
     <section id="stats" class="stats section dark-background">
-      <img src="assets/img/stats-bg.jpg" alt="Impacto con tecnología" loading="lazy" decoding="async">
+      <img src="assets/img/stats-bg.jpg" alt="Impacto con tecnología" loading="lazy" decoding="async" fetchpriority="low">
 
       <div class="container position-relative" data-aos="fade-up" data-aos-delay="100">
         <div class="subheading">
@@ -589,7 +594,7 @@
               <div class="project-visual project-visual-floral">
                 <span class="project-type-badge live">Sitio en línea</span>
                 <img src="assets/img/projects/floristeria-magno.png" alt="Logotipo de Floristería Magno"
-                  loading="lazy" decoding="async">
+                  loading="lazy" decoding="async" fetchpriority="low">
               </div>
               <div class="portfolio-info position-static opacity-100">
                 <h3>Floristería Magno</h3>
@@ -605,7 +610,7 @@
               <div class="project-visual project-visual-dental">
                 <span class="project-type-badge demo">Demo sin login</span>
                 <img src="demo/yerena/assets/images/sonrisa.svg" alt="Logotipo de Dra. Yerena Riso"
-                  loading="lazy" decoding="async">
+                  loading="lazy" decoding="async" fetchpriority="low">
               </div>
               <div class="portfolio-info position-static opacity-100">
                 <h3>Dra. Yerena Riso</h3>
@@ -621,7 +626,7 @@
               <div class="project-visual project-visual-gardens">
                 <span class="project-type-badge demo">Demo sin login</span>
                 <img src="assets/img/projects/Fraccionameinto-Demo.png" alt="Logotipo de Fraccionamiento Demo"
-                  loading="lazy" decoding="async">
+                  loading="lazy" decoding="async" fetchpriority="low">
               </div>
               <div class="portfolio-info position-static opacity-100">
                 <h3>Fraccionamiento Demo</h3>
@@ -659,7 +664,7 @@
           <div class="col-lg-4 col-md-6">
             <div class="portfolio-item rounded-4 overflow-hidden shadow-sm bg-white h-100">
               <img src="assets/img/masonry-portfolio/masonry-portfolio-1.jpg" class="img-fluid"
-                alt="Sitios web empresariales" loading="lazy" decoding="async">
+                alt="Sitios web empresariales" loading="lazy" decoding="async" fetchpriority="low">
               <div class="portfolio-info position-static opacity-100">
                 <h4>Sitios web empresariales</h4>
                 <p>Presencia digital profesional para generar confianza, visibilidad y oportunidades de venta.</p>
@@ -670,7 +675,7 @@
           <div class="col-lg-4 col-md-6">
             <div class="portfolio-item rounded-4 overflow-hidden shadow-sm bg-white h-100">
               <img src="assets/img/masonry-portfolio/masonry-portfolio-2.jpg" class="img-fluid"
-                alt="Aplicaciones móviles" loading="lazy" decoding="async">
+                alt="Aplicaciones móviles" loading="lazy" decoding="async" fetchpriority="low">
               <div class="portfolio-info position-static opacity-100">
                 <h4>Aplicaciones móviles</h4>
                 <p>Apps para mejorar interacción con clientes, agilizar procesos y llevar tu operación a cualquier
@@ -682,7 +687,7 @@
           <div class="col-lg-4 col-md-6">
             <div class="portfolio-item rounded-4 overflow-hidden shadow-sm bg-white h-100">
               <img src="assets/img/masonry-portfolio/masonry-portfolio-3.jpg" class="img-fluid" alt="Sistemas internos"
-                loading="lazy" decoding="async">
+                loading="lazy" decoding="async" fetchpriority="low">
               <div class="portfolio-info position-static opacity-100">
                 <h4>Sistemas internos</h4>
                 <p>Herramientas para organizar datos, controlar procesos y tener mayor claridad en la operación diaria.
@@ -694,7 +699,7 @@
           <div class="col-lg-4 col-md-6">
             <div class="portfolio-item rounded-4 overflow-hidden shadow-sm bg-white h-100">
               <img src="assets/img/masonry-portfolio/masonry-portfolio-4.jpg" class="img-fluid" alt="Automatización"
-                loading="lazy" decoding="async">
+                loading="lazy" decoding="async" fetchpriority="low">
               <div class="portfolio-info position-static opacity-100">
                 <h4>Automatización de procesos</h4>
                 <p>Reducimos tareas repetitivas y mejoramos tiempos con soluciones hechas para tu flujo de trabajo.</p>
@@ -705,7 +710,7 @@
           <div class="col-lg-4 col-md-6">
             <div class="portfolio-item rounded-4 overflow-hidden shadow-sm bg-white h-100">
               <img src="assets/img/masonry-portfolio/masonry-portfolio-5.jpg" class="img-fluid" alt="Dashboards y datos"
-                loading="lazy" decoding="async">
+                loading="lazy" decoding="async" fetchpriority="low">
               <div class="portfolio-info position-static opacity-100">
                 <h4>Dashboards y gestión de datos</h4>
                 <p>Organiza la información de tu negocio y conviértela en decisiones más claras y oportunas.</p>
@@ -716,7 +721,7 @@
           <div class="col-lg-4 col-md-6">
             <div class="portfolio-item rounded-4 overflow-hidden shadow-sm bg-white h-100">
               <img src="assets/img/masonry-portfolio/masonry-portfolio-6.jpg" class="img-fluid" alt="Consultoría"
-                loading="lazy" decoding="async">
+                loading="lazy" decoding="async" fetchpriority="low">
               <div class="portfolio-info position-static opacity-100">
                 <h4>Consultoría y validación</h4>
                 <p>Te acompañamos desde la idea inicial con demos, pruebas y orientación para avanzar con confianza.</p>
@@ -861,7 +866,7 @@
 
           <div class="col-lg-5 order-1 order-lg-2">
             <img src="assets/img/faq.jpg" class="img-fluid rounded-4 shadow-sm" alt="Preguntas frecuentes"
-              loading="lazy" decoding="async" data-aos="zoom-in" data-aos-delay="100">
+              loading="lazy" decoding="async" data-aos="zoom-in" data-aos-delay="100" fetchpriority="low">
           </div>
 
         </div>
@@ -884,7 +889,7 @@
             <article>
               <div class="post-img">
                 <img src="assets/img/blog/blog-1.jpg" alt="Tecnología con propósito" class="img-fluid" loading="lazy"
-                  decoding="async">
+                  decoding="async" fetchpriority="low">
               </div>
               <p class="post-category">Enfoque</p>
               <h2 class="title">
@@ -900,7 +905,7 @@
             <article>
               <div class="post-img">
                 <img src="assets/img/blog/blog-2.jpg" alt="Crecimiento empresarial" class="img-fluid" loading="lazy"
-                  decoding="async">
+                  decoding="async" fetchpriority="low">
               </div>
               <p class="post-category">Crecimiento</p>
               <h2 class="title">
@@ -916,7 +921,7 @@
             <article>
               <div class="post-img">
                 <img src="assets/img/blog/blog-3.jpg" alt="Confianza y acompañamiento" class="img-fluid" loading="lazy"
-                  decoding="async">
+                  decoding="async" fetchpriority="low">
               </div>
               <p class="post-category">Confianza</p>
               <h2 class="title">
@@ -1017,7 +1022,7 @@
 
       <div class="footer-logo-wrapper">
         <img src="assets/img/logo_listo_white.png" alt="Listo en Línea" class="footer-logo" loading="lazy"
-          decoding="async">
+          decoding="async" fetchpriority="low">
       </div>
 
       <p class="footer-description">
@@ -1056,15 +1061,14 @@
     <i class="bi bi-arrow-up-short"></i>
   </a>
 
-  <!-- Preloader -->
-  <div id="preloader"></div>
+  <!-- La portada es visible desde el primer render; no espera imágenes secundarias. -->
 
   <!-- Vendor JS Files -->
   <script src="assets/vendor/bootstrap/js/bootstrap.bundle.min.js" defer></script>
   <script src="assets/vendor/aos/aos.js" defer></script>
 
   <!-- Commercial assistant: change data-api to the HTTPS PHP endpoint if hosted separately. -->
-  <script src="assets/js/growth-assistant.js" data-api="/growth-api/index.php" defer></script>
+  <script src="assets/js/growth-assistant.js?v=2" data-api="/growth-api/index.php" defer></script>
 
   <!-- Main JS File -->
   <script src="assets/js/main.js" defer></script>
