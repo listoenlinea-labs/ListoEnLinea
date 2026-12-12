@@ -64,8 +64,23 @@ const { chromium } = require('playwright');
           inset:e.querySelector('.container').getBoundingClientRect().top-e.getBoundingClientRect().top};
       });
       assert(Math.abs(seam.gap)<2 && seam.inset>=0 && seam.inset<=12,'no blank strip after hero');
+      if(width<768){
+        const voice=page.locator('.studio-guide-launcher');
+        await voice.waitFor({state:'visible'});
+        const v=await voice.boundingBox();
+        const buttons=await hero.locator('.hero-controls button').evaluateAll(nodes=>nodes.map(n=>{const r=n.getBoundingClientRect();return {x:r.x,y:r.y,w:r.width,h:r.height};}));
+        for(const b of buttons){
+          assert(b.x>=v.x+v.width+3,'mobile carousel controls clear the voice launcher');
+          assert(b.x+b.w<=width+1,'mobile carousel controls fit inside viewport');
+          assert(b.y+b.h<=height+1,'mobile controls remain in first viewport');
+        }
+      }
+      for(const selector of ['.hero-main-art','.hero-float']){
+        const animations=await hero.locator(selector).evaluateAll(nodes=>nodes.map(n=>getComputedStyle(n).animationName));
+        assert(animations.every(n=>n==='none'),'illustration groups do not bounce: '+selector);
+      }
       const lights=hero.locator('.hero-light-track');
-      assert.equal(await lights.count(),12);
+      assert.equal(await lights.count(),18);
       assert.equal(await hero.locator('.hero-light-rain').getAttribute('aria-hidden'),'true');
       assert.equal(await hero.locator('.hero-light-rain').evaluate(e=>getComputedStyle(e).pointerEvents),'none');
       assert.equal(await lights.first().evaluate(e=>getComputedStyle(e).animationName),'le-light-rain-fall');
@@ -119,6 +134,10 @@ const { chromium } = require('playwright');
         await timeline.scrollIntoViewIfNeeded();
         await page.waitForFunction(()=>document.querySelector('.plan-timeline').classList.contains('is-timeline-entering'));
         assert(await timeline.evaluate(e=>e.scrollWidth>e.clientWidth),'mobile timeline is horizontally scrollable');
+        assert(await timeline.evaluate(e=>[...e.querySelectorAll('.commercial-plan')].every(card=>card.getBoundingClientRect().width>=Math.min(e.clientWidth*.72,300))),'each mobile card is wide enough to read');
+        assert(await timeline.evaluate(e=>[...e.querySelectorAll('.commercial-plan')].every(card=>[...card.querySelectorAll('h3,.plan-recommendation,.commercial-action')].every(n=>{const r=n.getBoundingClientRect(),c=card.getBoundingClientRect();return r.left>=c.left-1&&r.right<=c.right+1&&n.scrollWidth<=n.clientWidth+1;}))),'no title, badge or button spills out of the card');
+        const actionY=await timeline.locator('.commercial-action').evaluateAll(nodes=>nodes.map(n=>n.getBoundingClientRect().bottom));
+        assert(Math.max(...actionY)-Math.min(...actionY)<2,'mobile collapsed timeline CTAs aligned');
         const timelineCards=await timeline.locator('.commercial-plan').evaluateAll(nodes=>nodes.map(n=>n.getBoundingClientRect().y));
         assert(Math.max(...timelineCards)-Math.min(...timelineCards)<2,'three stages on one horizontal line');
         assert.equal(await page.locator('#pricing .plan-disclosure[open]').count(),0);
