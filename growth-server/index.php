@@ -12,12 +12,29 @@ function jsonOut(int $code,array $data): never {
     http_response_code($code);header('Content-Type: application/json; charset=utf-8');
     echo json_encode($data,JSON_UNESCAPED_UNICODE|JSON_INVALID_UTF8_SUBSTITUTE);exit;
 }
-function envv(string $key): string { $v=getenv($key);return $v===false?'':$v; }
+function envv(string $key): string {
+    global $privateConfig;
+    if(is_array($privateConfig))return is_string($privateConfig[$key]??null)?$privateConfig[$key]:'';
+    $v=getenv($key);return $v===false?'':$v;
+}
 function esc(mixed $v): string {return htmlspecialchars((string)$v,ENT_QUOTES|ENT_SUBSTITUTE,'UTF-8');}
 function fail(int $code=503): never {jsonOut($code,['ok'=>false,'error'=>'Servicio no disponible']);}
 function below(string $path,string $root): bool {return $path===$root||str_starts_with($path,$root.DIRECTORY_SEPARATOR);}
 $root=realpath($_SERVER['DOCUMENT_ROOT']??'');
 if(!$root||($_SERVER['HTTPS']??'')!=='on'&&($_SERVER['HTTPS']??'')!=='1') fail();
+// Hostinger deployment: public_html/index.php and sibling growth-private/config.php.
+$privateConfig=null;
+$privateDir=dirname($root).DIRECTORY_SEPARATOR.'growth-private';
+$configPath=$privateDir.DIRECTORY_SEPARATOR.'config.php';
+if(file_exists($configPath)||is_link($configPath)||file_exists($privateDir)||is_link($privateDir)){
+    try {
+        if(is_link($privateDir)||is_link($configPath)||realpath($privateDir)!==$privateDir||
+            below($privateDir,$root)||!is_file($configPath)||!is_readable($configPath)||
+            (fileperms($privateDir)&0077)!==0||(fileperms($configPath)&0077)!==0)fail();
+        $privateConfig=require $configPath;
+        if(!is_array($privateConfig)||($privateConfig['GROWTH_DB_PATH']??null)!==$privateDir.DIRECTORY_SEPARATOR.'leads.sqlite')fail();
+    }catch(Throwable $e){error_log('Growth private configuration unavailable');fail();}
+}
 $action=$_GET['action']??'admin';$method=$_SERVER['REQUEST_METHOD']??'GET';
 $public=in_array($action,['chat','lead'],true);
 if($public){
@@ -96,7 +113,7 @@ if($public){
 if($action!=='admin'||!in_array($method,['GET','POST'],true))fail(404);
 header('Content-Type: text/html; charset=utf-8');
 $accounts=[];
-for($i=1;$i<=2;$i++){
+for($i=1;$i<=1;$i++){
     $user=envv('GROWTH_ADMIN_'.$i.'_USER');$hash=envv('GROWTH_ADMIN_'.$i.'_HASH');
     if($user!==''&&$hash!==''&&password_get_info($hash)['algo']!==null)$accounts[$user]=$hash;
 }
