@@ -356,7 +356,7 @@
  .index-page #portfolio .project-rail-tools {display:flex;align-items:center;justify-content:space-between;color:#526975;font-size:12px;font-weight:650;margin-bottom:4px;}
  .index-page #portfolio .project-rail-toggle {display:grid;place-items:center;border:1px solid #c9dfe8;border-radius:50%;width:44px;height:44px;background:#f4fafb;color:#08738d;font-size:17px;}
  .index-page #portfolio .project-rail-toggle:focus-visible,.index-page #portfolio .project-rail:focus-visible {outline:2px solid #08738d;outline-offset:-2px;}
- .index-page #portfolio .project-rail {display:flex;flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;gap:10px;margin:0;padding:3px 2px 12px;scrollbar-width:thin;scrollbar-color:#9abcc9 transparent;scroll-behavior:auto;overscroll-behavior-x:contain;touch-action:pan-x pan-y pinch-zoom;scroll-snap-type:x proximity;align-items:stretch;}
+ .index-page #portfolio .project-rail {display:flex;flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;gap:10px;margin:0;padding:3px 2px 12px;scrollbar-width:thin;scrollbar-color:#9abcc9 transparent;scroll-behavior:auto;overscroll-behavior-x:contain;touch-action:pan-x pan-y pinch-zoom;scroll-snap-type:none;align-items:stretch;}
  .index-page #portfolio .project-rail.is-auto {scroll-snap-type:none;}
  .index-page #portfolio .project-rail>div {flex:0 0 82%;width:82%;max-width:none;min-width:0;padding:0;margin:0;scroll-snap-align:start;}
  .index-page #portfolio .project-rail .project-visual {height:clamp(110px,37vw,168px);min-height:0;aspect-ratio:auto;}
@@ -476,6 +476,9 @@
  .index-page #portfolio .solution-grid,.index-page #clients .sector-grid,.index-page #services>.container>.row {grid-template-columns:repeat(2,minmax(0,1fr));}
 }
 @media(prefers-reduced-motion:reduce){
- .index-page #portfolio .project-rail {scroll-behavior:auto;}
+ .index-page #portfolio .project-rail {scroll-behavior:auto;scroll-snap-type:x proximity;}
  .index-page #portfolio .project-rail-toggle {display:none;}
 }
+
+/* Keep the presentation controls independent of mobile full-height hero rules. */
+@media(max-width:767.98px){.index-page #hero.le-film-open {height:100svh;min-height:100svh;}}
