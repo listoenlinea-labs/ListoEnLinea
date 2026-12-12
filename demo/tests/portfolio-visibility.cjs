@@ -102,7 +102,7 @@ const { chromium } = require('playwright');
     const plans = page.locator('#pricing .commercial-plan');
     const questions = page.locator('#faq .commercial-question');
     const thinking = page.locator('#recent-posts .thinking-card');
-    assert.deepEqual(await plans.locator('h3').allTextContents(), ['Exploración','Solución a medida','Acompañamiento']);
+    assert.deepEqual(await plans.locator('h3').allTextContents(), ['Exploración','Solución a la medida','Acompañamiento']);
     assert.equal(await plans.locator('a[href="#contact"]').count(), 3);
     assert.equal(await plans.locator('.plan-features li').count(), 14);
     assert.equal(await questions.count(), 4);
@@ -131,10 +131,21 @@ const { chromium } = require('playwright');
           const r=n.getBoundingClientRect();
           return {x:r.x,right:r.right,y:r.y,bottom:r.bottom,width:r.width,scrollWidth:n.scrollWidth,clientWidth:n.clientWidth};
         }));
-        assert.equal(layout.filter(r=>Math.abs(r.y-layout[0].y)<3).length,columns);
+        const isTimeline=cards===plans;
+        assert.equal(layout.filter(r=>Math.abs(r.y-layout[0].y)<3).length,isTimeline?3:columns);
         for(const r of layout) {
-          assert(r.x>=-1&&r.right<=width+1,'Tarjeta comercial fuera del viewport: '+width);
-          assert(r.scrollWidth<=r.clientWidth+1,'Contenido desbordado: '+width);
+          if(!isTimeline||width>=768)assert(r.x>=-1&&r.right<=width+1,'Tarjeta comercial fuera del viewport: '+width);
+          if(!isTimeline)assert(r.scrollWidth<=r.clientWidth+1,'Contenido desbordado: '+width);
+        }
+        if(isTimeline){
+          assert(await plans.evaluateAll(nodes=>nodes.every(n=>[...n.children].filter(el=>!el.classList.contains('plan-timeline-track')).every(el=>el.getBoundingClientRect().width<=n.clientWidth+1))),'Timeline card content fits');
+        }
+        if(isTimeline && width<768){
+          const rail=page.locator('#pricing .plan-timeline');
+          assert(await rail.evaluate(el=>el.scrollWidth>el.clientWidth),'Mobile timeline scrolls without wrapping');
+          await plans.last().scrollIntoViewIfNeeded();
+          const last=await plans.last().boundingBox();
+          assert(last.x>=-1&&last.x+last.width<=width+1,'Last timeline stage reachable');
         }
       }
       if(columns===3) {

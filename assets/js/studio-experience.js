@@ -271,6 +271,15 @@
   syncHeader();
   if(header && 'ResizeObserver' in window) new ResizeObserver(syncHeader).observe(header);
   else window.addEventListener('resize',syncHeader,{passive:true});
+  const timeline=document.querySelector('#pricing .plan-timeline');
+  if(timeline && 'IntersectionObserver' in window && !reduced.matches){
+    const timelineObserver=new IntersectionObserver(entries=>{
+      if(!entries.some(entry=>entry.isIntersecting))return;
+      timeline.classList.add('is-timeline-entering');
+      timelineObserver.disconnect();
+    },{threshold:.2});
+    timelineObserver.observe(timeline);
+  }
   const plans=[...document.querySelectorAll('#pricing .plan-disclosure')];
   const initialFaq=document.querySelector('#faq .commercial-question[open]');
   function layout(){

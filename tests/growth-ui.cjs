@@ -46,7 +46,9 @@ const { chromium } = require('playwright');
       assert.equal(heroPhotoRequests.length,0,'obsolete hero photos not downloaded');
       assert.equal(await hero.locator('.carousel-item.active').count(),1);
       const hb=await hero.boundingBox();
-      if(width>=1200)assert(hb.height<height,'hero no longer consumes a full desktop viewport');
+      assert(hb.y+hb.height>=height-1,'hero fills the visible viewport');
+      assert(await page.locator('#explore').evaluate(e=>e.getBoundingClientRect().top>=innerHeight-1),'next section stays below initial viewport');
+      assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'no horizontal page overflow');
       assert.equal(mediaRequests.length,0,'no media or manifest requested on load');
       assert.equal(await hero.locator('.studio-power,.studio-console,.hero-rotation,.studio-guide-open').count(),0);
       assert.equal(await hero.locator('.hero-controls button').count(),6);
@@ -106,6 +108,19 @@ const { chromium } = require('playwright');
         for(const selector of ['#portfolio .solution-grid','#services>.container>.row','#clients .sector-grid']){
           assert.equal(await columns(selector),width<360?2:3);
         }
+        assert.equal(await columns('#about .about-duo'),2);
+        assert.equal(await columns('#contact .contact-info-grid'),2);
+        const boxes=await page.locator('#contact .contact-info-grid .info-item').evaluateAll(nodes=>nodes.map(n=>{const r=n.getBoundingClientRect();return {x:r.x,y:r.y,width:r.width,bottom:r.bottom};}));
+        assert.equal(boxes.length,3);
+        assert(Math.abs(boxes[0].y-boxes[1].y)<2&&boxes[1].x>boxes[0].x,'location and phone side by side');
+        assert(boxes[2].y>=Math.max(boxes[0].bottom,boxes[1].bottom)&&Math.abs(boxes[2].x-boxes[0].x)<2&&boxes[2].width>boxes[0].width+boxes[1].width-2,'email spans both columns');
+        assert(!(await page.locator('#explore .studio-proof').isVisible()));
+        const timeline=page.locator('#pricing .plan-timeline');
+        await timeline.scrollIntoViewIfNeeded();
+        await page.waitForFunction(()=>document.querySelector('.plan-timeline').classList.contains('is-timeline-entering'));
+        assert(await timeline.evaluate(e=>e.scrollWidth>e.clientWidth),'mobile timeline is horizontally scrollable');
+        const timelineCards=await timeline.locator('.commercial-plan').evaluateAll(nodes=>nodes.map(n=>n.getBoundingClientRect().y));
+        assert(Math.max(...timelineCards)-Math.min(...timelineCards)<2,'three stages on one horizontal line');
         assert.equal(await page.locator('#pricing .plan-disclosure[open]').count(),0);
         const plan=page.locator('#pricing .plan-disclosure').first();
         await plan.locator('summary').click();
@@ -135,6 +150,13 @@ const { chromium } = require('playwright');
         assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'no horizontal page overflow');
         await page.evaluate(()=>window.scrollTo({top:0,behavior:'instant'}));
       }
+      if(width>=768){
+        assert(await page.locator('#explore .studio-proof').isVisible(),'desktop benefits retained');
+        const timeline=page.locator('#pricing .plan-timeline');
+        assert.equal(await timeline.locator('.commercial-plan').count(),3);
+        assert(await timeline.evaluate(e=>e.scrollWidth<=e.clientWidth+2),'desktop timeline fits');
+      }
+      assert.equal(await page.locator('#pricing .commercial-plan h3').nth(1).textContent(),'Solución a la medida');
       const play=hero.locator('.hero-play');
       const film=hero.locator('#hero-film');
       await play.click();
@@ -170,7 +192,7 @@ const { chromium } = require('playwright');
       assert.equal(await lights.first().evaluate(e=>getComputedStyle(e).animationName),'none','reduced motion stops light rain');
       assert.equal(await hero.locator('.hero-rotation').count(),0);
       assert.equal(heroPhotoRequests.length,0);
-      const gap=await page.evaluate(()=>document.querySelector('#portfolio > .section-title').getBoundingClientRect().top-document.querySelector('#explore .studio-proof').getBoundingClientRect().bottom);
+      const gap=await page.evaluate(()=>document.querySelector('#portfolio > .section-title').getBoundingClientRect().top-document.querySelector(matchMedia('(max-width: 767.98px)').matches?'#explore .studio-paths':'#explore .studio-proof').getBoundingClientRect().bottom);
       assert(gap>=0&&gap<80,'dead space between industries and portfolio removed');
       await page.evaluate(()=>window.scrollTo({top:0,behavior:'instant'}));
       assert.equal(await page.locator('#explore .studio-path').count(),4);
