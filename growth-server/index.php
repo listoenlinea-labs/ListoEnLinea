@@ -55,6 +55,7 @@ try {
     $db->exec('CREATE TABLE IF NOT EXISTS limits(bucket TEXT PRIMARY KEY, expires INTEGER NOT NULL, hits INTEGER NOT NULL)');
     $db->exec('CREATE TABLE IF NOT EXISTS growth_state(k TEXT PRIMARY KEY, v TEXT NOT NULL, updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP)');
     $db->exec('CREATE TABLE IF NOT EXISTS growth_reset(token_hash TEXT PRIMARY KEY, expires INTEGER NOT NULL, account_version TEXT NOT NULL)');
+    $db->exec("CREATE TABLE IF NOT EXISTS growth_inbox(id INTEGER PRIMARY KEY, channel TEXT NOT NULL, account_id TEXT NOT NULL, sender TEXT NOT NULL, message_id TEXT NOT NULL, text TEXT NOT NULL, received_at INTEGER NOT NULL, handled INTEGER NOT NULL DEFAULT 0, UNIQUE(channel,account_id,message_id))");
 } catch(Throwable $e){error_log('Growth database unavailable');fail();}
 function limit(PDO $db,string $scope,int $max,int $seconds,bool $global=false): void {
     $now=time();$slot=intdiv($now,$seconds);$expires=($slot+1)*$seconds;
@@ -131,6 +132,54 @@ function testChannel(PDO $db,string $channel): void {
     [$code,$r]=providerRequest('https://graph.facebook.com/'.$version.'/'.$id.'?fields=id',$key);
     channelRecord($db,$channel,$code===200&&(string)($r['id']??'')===$id?'ok':(string)$code);
 }
+function metaInboxEnabled(): bool {
+    return envv('GROWTH_META_INBOX_ENABLED')==='1'&&strlen(envv('GROWTH_META_APP_SECRET'))>=16&&strlen(envv('GROWTH_META_VERIFY_TOKEN'))>=24;
+}
+function inboxReceive(PDO $db,string $channel,string $account,mixed $sender,mixed $mid,mixed $message,mixed $timestamp): void {
+    if(!preg_match('/^\d{1,40}$/D',$account)||!is_string($sender)||!preg_match('/^\d{1,40}$/D',$sender)||$sender===$account)return;
+    $mid=field($mid,250);$message=field($message,2000);$ts=filter_var($timestamp,FILTER_VALIDATE_INT);
+    if(!$mid||!$message||!$ts||$ts>time()+300||$ts<time()-30*86400)return;
+    $s=$db->prepare('INSERT OR IGNORE INTO growth_inbox(channel,account_id,sender,message_id,text,received_at) VALUES(?,?,?,?,?,?)');$s->execute([$channel,$account,$sender,$mid,$message,$ts]);
+    if($s->rowCount())stateSet($db,'inbox_'.$channel,'ok');
+}
+function pruneInbox(PDO $db): void {
+    $s=$db->prepare('DELETE FROM growth_inbox WHERE received_at<?');$s->execute([time()-30*86400]);
+}
+if($action==='meta_webhook'){
+    if(!metaInboxEnabled())fail(404);
+    if($method==='GET'){
+        $mode=$_GET['hub_mode']??'';$token=$_GET['hub_verify_token']??'';$challenge=$_GET['hub_challenge']??'';
+        if($mode!=='subscribe'||!is_string($token)||!hash_equals(envv('GROWTH_META_VERIFY_TOKEN'),$token)||!is_string($challenge)||!preg_match('/^\d{1,40}$/D',$challenge))fail(403);
+        header('Content-Type: text/plain; charset=utf-8');echo $challenge;exit;
+    }
+    if($method!=='POST')fail(405);
+    $raw=file_get_contents('php://input',false,null,0,262145);
+    if(!is_string($raw)||strlen($raw)>262144)fail(413);
+    $sig=$_SERVER['HTTP_X_HUB_SIGNATURE_256']??'';
+    if(!is_string($sig)||!hash_equals('sha256='.hash_hmac('sha256',$raw,envv('GROWTH_META_APP_SECRET')),$sig))fail(403);
+    $event=json_decode($raw,true);if(!is_array($event))fail(400);
+    try{
+        pruneInbox($db);
+        foreach($event['entry']??[] as $entry){
+            if(($event['object']??'')==='whatsapp_business_account'){
+                foreach($entry['changes']??[] as $change){
+                    $value=$change['value']??[];$account=(string)($value['metadata']['phone_number_id']??'');
+                    if($account===''||$account!==envv('GROWTH_WA_PHONE_ID'))continue;
+                    foreach($value['messages']??[] as $m)if(($m['type']??'')==='text')inboxReceive($db,'whatsapp',$account,$m['from']??null,$m['id']??null,$m['text']['body']??null,$m['timestamp']??null);
+                }
+            }elseif(in_array($event['object']??'',['page','instagram'],true)){
+                $channel=$event['object']==='page'?'facebook':'instagram';[, $id]=channelConfig($channel);
+                $account=(string)($entry['id']??'');if($account===''||$account!==$id)continue;
+                foreach($entry['messaging']??[] as $m){
+                    if(($m['message']['is_echo']??false)||($m['message']['is_self']??false)||(string)($m['recipient']['id']??'')!==$account)continue;
+                    $ts=$m['timestamp']??0;if(!is_numeric($ts))continue;
+                    inboxReceive($db,$channel,$account,$m['sender']['id']??null,$m['message']['mid']??null,$m['message']['text']??null,(int)floor((float)$ts/1000));
+                }
+            }
+        }
+        jsonOut(200,['ok'=>true]);
+    }catch(Throwable $e){error_log('Growth Meta webhook failed');fail();}
+}
 if($public){
     try{
         if($action==='lead'){
@@ -165,6 +214,7 @@ if($public){
     }catch(Throwable $e){error_log('Growth public request failed');fail();}
 }
 if($action!=='admin'||!in_array($method,['GET','POST'],true))fail(404);
+pruneInbox($db);
 header('Content-Type: text/html; charset=utf-8');
 $accounts=[];
 for($i=1;$i<=1;$i++){
@@ -240,6 +290,11 @@ if($method==='POST'){
         $error='Usuario o contraseña incorrectos.';
     } elseif($user!==''){
         if($op==='logout'){$_SESSION=[];session_destroy();setcookie(session_name(),'', ['expires'=>1,'path'=>'/','secure'=>true,'httponly'=>true,'samesite'=>'Strict']);redirect();}
+        if($op==='handle_message'){
+            $id=filter_var($_POST['id']??null,FILTER_VALIDATE_INT,['options'=>['min_range'=>1]]);
+            if(!$id)fail(400);
+            $s=$db->prepare('UPDATE growth_inbox SET handled=1 WHERE id=?');$s->execute([$id]);redirect();
+        }
         if($op==='test_channel'){
             $channel=$_POST['channel']??'';
             if(!in_array($channel,['openai','whatsapp','facebook','instagram'],true))fail(400);
@@ -298,10 +353,11 @@ $monthStart=$nowLocal->modify('first day of this month')->setTime(0,0);
 for($i=5;$i>=0;$i--){$d=$monthStart->modify('-'.$i.' months');$next=$d->modify('+1 month');$s=$db->prepare('SELECT COUNT(*) FROM leads WHERE created_at>=? AND created_at<?');$s->execute([$d->setTimezone(new DateTimeZone('UTC'))->format('Y-m-d H:i:s'),$next->setTimezone(new DateTimeZone('UTC'))->format('Y-m-d H:i:s')]);$months[]=['label'=>['Ene','Feb','Mar','Abr','May','Jun','Jul','Ago','Sep','Oct','Nov','Dic'][(int)$d->format('n')-1],'n'=>(int)$s->fetchColumn()];}
 $max=max(1,...array_column($months,'n'));$stageColors=['#8bbbdc','#61c3d4','#9a9bd8','#e9b772','#56b99a','#b4bdc5'];
 $webLead=stateGet($db,'web_lead');$webChat=stateGet($db,'web_chat');
+$inbox=$db->query('SELECT * FROM growth_inbox ORDER BY received_at DESC,id DESC LIMIT 50')->fetchAll();$unhandled=(int)$db->query('SELECT COUNT(*) FROM growth_inbox WHERE handled=0')->fetchColumn();
 function listUrl(string $status='',string $q='',int $page=1): string {return '?'.http_build_query(['action'=>'admin','status'=>$status,'q'=>$q,'page'=>$page]).'#prospectos';}
 ?>
 <div class="workspace">
-<aside class="sidebar"><div class="side-brand"><img src="https://listoenlinea.com/assets/img/icono/android-chrome-96x96.png" alt=""><div><strong>Listo en Línea</strong><small>AI Growth Center</small></div></div><nav class="side-nav" aria-label="Centro de control"><a href="?action=admin#inicio">◫ &nbsp; Resumen</a><a href="#analitica">◷ &nbsp; Analítica</a><a href="#canales">◎ &nbsp; Agentes y canales</a><a href="#prospectos">☷ &nbsp; Prospectos</a></nav><div class="side-bottom"><small>ACCESO PRIVADO</small><form method="post"><?=hidden($csrf,'logout')?><button>Cerrar sesión</button></form></div></aside>
+<aside class="sidebar"><div class="side-brand"><img src="https://listoenlinea.com/assets/img/icono/android-chrome-96x96.png" alt=""><div><strong>Listo en Línea</strong><small>AI Growth Center</small></div></div><nav class="side-nav" aria-label="Centro de control"><a href="?action=admin#inicio">◫ &nbsp; Resumen</a><a href="#analitica">◷ &nbsp; Analítica</a><a href="#canales">◎ &nbsp; Agentes y canales</a><a href="#inbox">✉ &nbsp; Bandeja (<?=$unhandled?>)</a><a href="#prospectos">☷ &nbsp; Prospectos</a></nav><div class="side-bottom"><small>ACCESO PRIVADO</small><form method="post"><?=hidden($csrf,'logout')?><button>Cerrar sesión</button></form></div></aside>
 <div class="main-area"><header class="topbar"><div><strong>Operación comercial</strong><p class="muted">Panel de administración</p></div><div style="display:flex;align-items:center;gap:10px"><div class="avatar"><?=esc(mb_strtoupper(mb_substr($user,0,1)))?></div><div><strong><?=esc($user)?></strong><br><small>Administrador</small></div></div></header>
 <main class="content" id="inicio"><div class="heading"><div><p class="eyebrow">Centro de control</p><h1>Tu operación comercial</h1><p class="muted">Consulta tus oportunidades, actividad y resultados reales.</p></div><span class="chip"><?=esc($nowLocal->format('d/m/Y'))?> · Guadalajara</span></div>
 <section class="cards" aria-label="Indicadores">
@@ -320,10 +376,12 @@ function listUrl(string $status='',string $q='',int $page=1): string {return '?'
 <section class="cards agents">
 <?php foreach(['openai'=>'Asistente web · IA','whatsapp'=>'WhatsApp','facebook'=>'Facebook','instagram'=>'Instagram'] as $ch=>$label):[$status,$class,$detail]=channelStatus($db,$ch);?>
 <article class="card"><h3><?=esc($label)?></h3><span class="state <?=esc($class)?>"><?=esc($status)?></span><p><?=esc($detail)?></p>
-<?php if($ch==='openai'):?><p>Captura web: <?=esc($webLead?'Último registro '.$webLead['updated_at'].' UTC':'Sin registros confirmados')?><br>Chat: <?=esc($webChat?'Última respuesta '.$webChat['updated_at'].' UTC':'Sin respuestas confirmadas')?></p><?php else:?><p>La mensajería requiere webhooks y permisos adicionales; la prueba solo valida acceso al recurso.</p><?php endif;?>
+<?php if($ch==='openai'):?><p>Captura web: <?=esc($webLead?'Último registro '.$webLead['updated_at'].' UTC':'Sin registros confirmados')?><br>Chat: <?=esc($webChat?'Última respuesta '.$webChat['updated_at'].' UTC':'Sin respuestas confirmadas')?></p><?php else:?><p><?=esc(metaInboxEnabled()?(stateGet($db,'inbox_'.$ch)?'Último mensaje recibido: '.stateGet($db,'inbox_'.$ch)['updated_at'].' UTC':'Webhook habilitado; sin mensajes confirmados'):'Webhook sin habilitar')?>. La prueba solo valida acceso al recurso.</p><?php endif;?>
 <form method="post"><?=hidden($csrf,'test_channel')?><input type="hidden" name="channel" value="<?=esc($ch)?>"><button <?=$class==='neutral'?'disabled':''?>>Probar conexión</button></form></article>
 <?php endforeach;?></section>
-<details class="setup"><summary>Configuración de canales y recuperación</summary><p>Guarda las credenciales exclusivamente en growth-private/config.php. OpenAI requiere clave, modelo y facturación; Meta requiere versión Graph, tokens e identificadores propios. El envío automático de mensajes y publicaciones aún no está habilitado.</p><p>Recuperación por correo: <?=$resetEnabled?'Configurada; verifica entrega real del enlace.':'Sin configurar. Agrega GROWTH_RESET_EMAIL y GROWTH_RESET_FROM.'?></p></details>
+<details class="setup"><summary>Configuración de canales y recuperación</summary><p>Guarda las credenciales exclusivamente en growth-private/config.php. OpenAI requiere clave, modelo y facturación; Meta requiere versión Graph, tokens e identificadores propios. La bandeja recibe mensajes de texto cuando se habilita el webhook firmado y las cuentas están autorizadas. El envío automático de mensajes y publicaciones aún no está habilitado.</p><p>Recuperación por correo: <?=$resetEnabled?'Configurada; verifica entrega real del enlace.':'Sin configurar. Agrega GROWTH_RESET_EMAIL y GROWTH_RESET_FROM.'?></p></details>
+<div class="section-heading" id="inbox"><div><h2>Bandeja de canales</h2><p class="muted">Mensajes entrantes de Meta · últimos 30 días, hasta 50 recientes. No se convierten automáticamente en prospectos.</p></div><span class="chip"><?=$unhandled?> por atender</span></div>
+<?php if(!$inbox):?><div class="empty"><b>Sin mensajes entrantes</b><?=metaInboxEnabled()?'Los mensajes verificados aparecerán aquí.':'Configura y autoriza el webhook para recibir mensajes.'?></div><?php else:?><section class="board cards"><?php foreach($inbox as $m):?><article class="card lead"><span class="tag"><?=esc(ucfirst($m['channel']))?> · <?=$m['handled']?'Atendido':'Nuevo'?></span><p><?=esc($m['text'])?></p><small>Recibido: <?=esc((new DateTimeImmutable('@'.$m['received_at']))->setTimezone($tz)->format('d/m/Y H:i'))?> · ID remitente: <?=esc($m['sender'])?></small><?php if(!$m['handled']):?><form method="post"><?=hidden($csrf,'handle_message')?><input type="hidden" name="id" value="<?=esc($m['id'])?>"><button style="margin-top:10px">Marcar atendido</button></form><?php endif;?></article><?php endforeach;?></section><?php endif;?>
 <div class="section-heading" id="prospectos"><div><h2>Prospectos</h2><p class="muted">Administra el seguimiento y las etapas de conversión.</p></div><span class="chip"><?=$total?> registrados</span></div>
 <form class="search" method="get" action="#prospectos"><input type="hidden" name="action" value="admin"><input type="hidden" name="status" value="<?=esc($filter)?>"><input name="q" value="<?=esc($search)?>" placeholder="Buscar por nombre, contacto o necesidad" aria-label="Buscar prospectos" maxlength="100"><button>Buscar</button></form>
 <nav class="nav" aria-label="Filtrar prospectos"><a class="<?=$filter===''?'active':''?>" href="<?=esc(listUrl('',$search))?>">Todos</a><?php foreach($statuses as $st): ?><a class="<?=$filter===$st?'active':''?>" href="<?=esc(listUrl($st,$search))?>"><?=esc($st)?> (<?=$counts[$st]?>)</a><?php endforeach;?></nav>
