@@ -145,15 +145,34 @@
       'IntersectionObserver' in window &&
       !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
     const selector = '[data-le-reveal], .index-page main > section:not(#hero) > .section-title, .index-page main > section:not(#hero) > .commercial-heading, #about .bg-white, #mission-vision .bg-white, #services .service-item, #portfolio .solution-card, #pricing .commercial-plan, #recent-posts .thinking-card, #faq .commercial-question, #faq .faq-support';
-    const items = Array.from(document.querySelectorAll(selector)).filter(el =>
-      !el.closest('[data-aos]'));
+    const candidates = Array.from(document.querySelectorAll(selector)).filter(el => !el.closest('[data-aos]'));
+    // Avoid moving nested containers twice; prefer individual cards over a wrapper.
+    const items = candidates.filter(el => !candidates.some(other => other !== el && el.contains(other)));
+    const siblings = new Map();
+    items.forEach(el => {
+      const group=el.parentElement;
+      const index=siblings.get(group)||0;
+      siblings.set(group,index+1);
+      el.style.setProperty('--le-stagger', Math.min(index%4,3)*65+'ms');
+      el.style.setProperty('--le-tilt',index%2?'1.2deg':'-1.2deg');
+      el.style.setProperty('--le-side',index%2?'20px':'-20px');
+      if(el.matches('.section-title,.commercial-heading,.studio-explore-heading'))el.classList.add('le-motion-heading');
+      else if(el.matches('[data-le-motion="visual"],.benefit-spotlight,.faq-support'))el.classList.add('le-motion-visual');
+    });
     const reveal = new IntersectionObserver((entries, observer) => {
       for (const entry of entries) {
         if (!entry.isIntersecting) continue;
         const el = entry.target;
         observer.unobserve(el);
         el.classList.add('le-reveal-active');
-        el.addEventListener('animationend', () => el.classList.remove('le-reveal-active'), { once: true });
+        const finish = event => {
+          if(event.target !== el) return;
+          el.classList.remove('le-reveal-active');
+          el.removeEventListener('animationend',finish);
+          el.removeEventListener('animationcancel',finish);
+        };
+        el.addEventListener('animationend',finish);
+        el.addEventListener('animationcancel',finish);
       }
     }, { threshold: 0.12 });
     items.forEach(el => reveal.observe(el));
