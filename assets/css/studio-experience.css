@@ -245,3 +245,53 @@
 @media(prefers-reduced-motion:reduce){
  .index-page .le-reveal-active,.index-page #hero .hero-film-controls button {animation:none!important;transition:none!important;}
 }
+
+/* Steady hero: the frame and marketing copy never move; only the screen and backdrop do. */
+.index-page #hero.le-premium-hero:not(.le-film-open) {padding-bottom:6px;margin-bottom:0;}
+.index-page #hero:not(.le-film-open) .hero-stage {padding-bottom:4px;}
+.index-page #hero:not(.le-film-open) .hero-controls {padding-bottom:0;}
+.index-page #hero + #explore.studio-explore {margin-top:0;padding-top:8px;}
+.index-page #hero + #explore .studio-explore-heading {margin-top:0;}
+.index-page #hero #hero-carousel {position:relative;z-index:1;}
+.index-page #hero #hero-carousel .hero-copy,
+.index-page #hero #hero-carousel .hero-copy *,
+.index-page #hero #hero-carousel .hero-visual,
+.index-page #hero #hero-carousel .hero-art,
+.index-page #hero #hero-carousel .hero-controls,
+.index-page #hero #hero-carousel .hero-controls * {
+  animation:none!important;
+}
+.index-page #hero #hero-carousel .hero-copy,
+.index-page #hero #hero-carousel .hero-copy *,
+.index-page #hero #hero-carousel .hero-visual,
+.index-page #hero #hero-carousel .hero-art {
+  transform:none!important;
+  transition-property:color,background-color,border-color,box-shadow,opacity!important;
+}
+/* Bootstrap retains its crossfade, but the incoming/outgoing slides do not translate. */
+.index-page #hero #hero-carousel.carousel-fade .carousel-item {transform:none;transition:opacity .48s ease;}
+/* Decorative lights sit below all text and controls. Small gradient streaks, no canvas,
+   timers, downloads, pointer handling or expensive blur filters. */
+.index-page #hero .hero-light-rain {position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:0;contain:strict;}
+.index-page #hero .hero-light-track {position:absolute;top:0;left:var(--light-x);height:100%;width:var(--light-size);opacity:0;pointer-events:none;}
+.index-page #hero .hero-light-track::before {content:"";position:absolute;top:0;left:0;width:100%;height:var(--light-tail);border-radius:100px;background:linear-gradient(180deg,transparent,#55a8c35c 72%,#faffff 100%);box-shadow:0 2px 5px #4ca8c136;}
+.index-page #hero .hero-light-track.hero-light-mint::before {background:linear-gradient(180deg,transparent,#53bca765 72%,#faffff 100%);box-shadow:0 2px 5px #53bca736;}
+@keyframes le-light-rain-fall {
+  0%{transform:translate3d(0,-7%,0);opacity:0}
+  12%{opacity:.75}
+  78%{opacity:.65}
+  100%{transform:translate3d(9px,105%,0);opacity:0}
+}
+/* The scan light is clipped to the screen glass, never translates over its bezel. */
+.index-page #hero .hero-visual::after {transform:none;background:linear-gradient(180deg,transparent 0%,#f0ffff66 48%,transparent 100%);background-repeat:no-repeat;background-size:100% 24%;background-position:0 -35%;opacity:.36;}
+@keyframes le-screen-glass-scan {0%,12%{background-position:0 -35%}78%,100%{background-position:0 135%}}
+@media(prefers-reduced-motion:no-preference){
+  .index-page #hero.le-motion-live .hero-light-track {animation:le-light-rain-fall var(--light-time) linear var(--light-delay) infinite;}
+  .index-page #hero.le-motion-live .carousel-item.active .hero-visual::after {animation:le-screen-glass-scan 7s ease-in-out infinite;}
+}
+/* Film has its own transition, and decorative motion stays behind it. */
+.index-page #hero.le-film-open .hero-light-rain {visibility:hidden;}
+@media(prefers-reduced-motion:reduce){
+  .index-page #hero .hero-light-track,.index-page #hero .hero-visual::after {animation:none!important;}
+  .index-page #hero #hero-carousel.carousel-fade .carousel-item {transition:none!important;}
+}
