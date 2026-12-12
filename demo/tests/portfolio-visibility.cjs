@@ -181,7 +181,7 @@ const { chromium } = require('playwright');
     await motionPage.addInitScript(()=>{
       window.__leAnimationStarts=[];
       document.addEventListener('animationstart', e=>{
-        if(e.animationName==='le-polished-reveal')window.__leAnimationStarts.push(e.target);
+        if(['le-motion-card','le-motion-title','le-motion-visual'].includes(e.animationName))window.__leAnimationStarts.push(e.target);
       });
     });
     await motionPage.goto('http://127.0.0.1:8765/index.html', {waitUntil:'domcontentloaded'});

@@ -166,3 +166,82 @@
 .index-page #hero .hero-reel {padding-top:clamp(84px,7vw,104px);}
 .index-page #hero .hero-film.is-video .hero-film-video {top:72px;height:calc(100% - 72px);}
 @media(max-width:575.98px){.index-page #hero .hero-reel {padding-top:76px;}.index-page #hero .hero-film.is-video .hero-film-controls {top:76px;}}
+
+/* Compact hero controls, aligned in normal flow so nothing overlaps the copy. */
+.index-page #hero.le-premium-hero {padding-top:clamp(76px,6.5vw,94px);padding-bottom:10px;}
+.index-page #hero .hero-stage {min-height:0;padding-top:4px;padding-bottom:9px;}
+.index-page #hero .hero-controls {margin:0 auto;gap:7px;padding:2px 12px 4px;flex-wrap:nowrap;}
+.index-page #hero .hero-play {min-height:40px;font-weight:650;}
+@media(min-width:992px){
+ .index-page #hero .hero-stage {min-height:clamp(280px,calc(100svh - 156px),485px);}
+ .index-page #hero .hero-visual {max-width:min(540px,calc((100svh - 154px)*540/440));}
+ .index-page #hero h2 {font-size:clamp(30px,min(3.8vw,6.6svh),53px);margin:12px 0;}
+ .index-page #hero p {font-size:clamp(14px,1.35vw,17px);margin-bottom:16px;}
+ .index-page #hero .hero-caption {margin-top:12px;}
+}
+@media(max-width:991.98px){
+ .index-page #hero .hero-visual {max-width:min(350px,calc(100svh * .48));}
+}
+@media(max-width:575.98px){
+ .index-page #hero.le-premium-hero {padding-top:72px;}
+ .index-page #hero .hero-stage {gap:7px;padding:4px 15px 9px;}
+ .index-page #hero h2 {font-size:clamp(25px,7.2vw,33px);margin:8px 0;}
+ .index-page #hero p {font-size:13px;line-height:1.5;margin-bottom:10px;}
+ .index-page #hero .hero-kicker {padding:4px 9px;font-size:10px;}
+ .index-page #hero .hero-caption {margin-top:8px;font-size:11px;}
+ .index-page #hero .hero-visual {max-width:min(300px,calc(100svh * .36));}
+ .index-page #hero .hero-controls {gap:5px;}
+ .index-page #hero .hero-play {width:auto;flex:0 0 auto;padding:0 10px;font-size:11px;}
+ .index-page #hero .hero-play span {display:inline;}
+ .index-page #hero .carousel-indicators {gap:2px;}
+ .index-page #hero .carousel-indicators button {width:22px!important;}
+}
+@media(max-width:575.98px) and (max-height:700px){
+ .index-page #hero .hero-visual {max-width:min(225px,calc(100svh * .30));}
+}
+@media(max-width:359px){
+ .index-page #hero .hero-controls {gap:4px;}
+ .index-page #hero .hero-actions {gap:6px;}
+ .index-page #hero .hero-actions a {padding:8px 9px;font-size:11px;}
+ .index-page #hero .hero-play {padding:0 8px;}
+}
+/* The film gets a complete viewport below the persistent navigation. */
+.index-page #hero.le-film-open {height:100svh;min-height:100svh;}
+.index-page #hero.le-film-open #hero-carousel {visibility:hidden;}
+.index-page #hero.le-film-open .hero-film {inset:var(--film-header,72px) 0 0;}
+.index-page #hero.le-film-open .hero-film-inner {min-height:0;}
+.index-page #hero.le-film-open .hero-film-video {inset:0;width:100%;height:100%;object-fit:contain;}
+.index-page #hero.le-film-open .hero-reel {padding:clamp(16px,3vw,36px) clamp(16px,5vw,70px) 62px;overflow:auto;}
+.index-page #hero.le-film-open .hero-film-controls {position:absolute;top:12px;right:clamp(12px,2vw,24px);bottom:auto;left:auto;gap:9px;z-index:4;}
+.index-page #hero.le-film-open .hero-film-controls>span {display:none;}
+.index-page #hero.le-film-open .hero-film-controls button {width:44px;height:44px;border-radius:50%;background:rgba(247,250,252,.66);border:1px solid rgba(255,255,255,.65);color:#38434d;box-shadow:0 2px 8px #071d3022;backdrop-filter:blur(5px);-webkit-backdrop-filter:blur(5px);transition:background .2s ease,transform .2s ease;}
+.index-page #hero.le-film-open .hero-film-controls button:hover,.index-page #hero.le-film-open .hero-film-controls button:focus-visible {background:rgba(255,255,255,.94);color:#27333d;}
+.index-page #hero.le-film-open .reel-brand {padding-right:105px;flex-wrap:wrap;gap:4px 12px;}
+.index-page.le-film-view .studio-guide-launcher,.index-page.le-film-view .scroll-top {visibility:hidden;}
+@media(max-height:500px) and (min-width:576px){
+ .index-page #hero.le-film-open .reel-scene h2 {font-size:clamp(24px,4vw,42px);}
+ .index-page #hero.le-film-open .reel-scene {padding-block:4px;}
+}
+@media(max-width:575.98px){
+ .index-page #hero.le-film-open .hero-reel {padding:18px 18px 38px;}
+ .index-page #hero.le-film-open .reel-scene h2 {font-size:clamp(27px,8vw,42px);}
+ .index-page #hero.le-film-open .reel-scene {padding-bottom:120px;}
+ .index-page #hero.le-film-open .reel-graphic {height:100px;}
+ .index-page #hero.le-film-open .reel-cta {margin-top:12px;}
+}
+/* Distinct entrance choreography. Content is visible before JS, animations run once. */
+@keyframes le-motion-title {0%{opacity:.3;transform:translateY(32px) scale(.98)}70%{opacity:1;transform:translateY(-3px) scale(1)}100%{opacity:1;transform:none}}
+@keyframes le-motion-card {0%{opacity:.35;transform:translateY(35px) rotate(var(--le-tilt,-1.2deg)) scale(.965)}72%{opacity:1;transform:translateY(-4px) rotate(0) scale(1)}100%{opacity:1;transform:none}}
+@keyframes le-motion-visual {0%{opacity:.4;transform:translateX(var(--le-side,18px)) translateY(16px) scale(.95)}75%{opacity:1;transform:translateX(0) translateY(-2px) scale(1)}100%{opacity:1;transform:none}}
+@media(prefers-reduced-motion:no-preference){
+ .index-page .le-reveal-active {animation:le-motion-card .76s cubic-bezier(.2,.7,.25,1) var(--le-stagger,0ms) both;}
+ .index-page .le-reveal-active.le-motion-heading {animation-name:le-motion-title;animation-duration:.8s;}
+ .index-page .le-reveal-active.le-motion-visual {animation-name:le-motion-visual;animation-duration:.86s;}
+ .index-page .le-reveal-active:focus-within {animation:none;}
+ .index-page #hero.le-film-open .hero-film-controls button:hover {transform:translateY(-2px);}
+ /* Hover/focus are a nonpersistent pause mechanism for the automatic carousel. */
+ .index-page #hero:not(.le-motion-live) .hero-art * {animation-play-state:paused;}
+}
+@media(prefers-reduced-motion:reduce){
+ .index-page .le-reveal-active,.index-page #hero .hero-film-controls button {animation:none!important;transition:none!important;}
+}
