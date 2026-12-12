@@ -34,7 +34,7 @@
   <link href="assets/css/main.css" rel="stylesheet">
   <link href="assets/css/project-demos.css?v=7" rel="stylesheet">
   <link rel="stylesheet" href="assets/css/growth-assistant.css?v=2">
-  <link rel="stylesheet" href="assets/css/studio-experience.css?v=1">
+  <link rel="stylesheet" href="assets/css/studio-experience.css?v=2">
 </head>
 
 <body class="index-page">
@@ -118,15 +118,31 @@
           </div>
         </div>
         <div class="studio-console" data-studio-console hidden>
-          <span class="studio-signal"><span></span><span data-studio-status>Visualización activa</span></span>
-          <button type="button" class="studio-power" aria-pressed="true" aria-label="Apagar visualización"><i class="bi bi-power" aria-hidden="true"></i><span>Apagar pantalla</span></button>
+          <span class="studio-signal"><span></span> Tecnología en movimiento</span>
           <button type="button" class="studio-guide-open" aria-expanded="false" aria-controls="studio-guide"><i class="bi bi-headphones" aria-hidden="true"></i> Recorrido guiado</button>
         </div>
         <div class="hero-controls">
           <button class="carousel-control-prev" type="button" data-bs-target="#hero-carousel" data-bs-slide="prev" aria-label="Anterior"><i class="bi bi-chevron-left" aria-hidden="true"></i></button>
           <div class="carousel-indicators"><button type="button" data-bs-target="#hero-carousel" data-bs-slide-to="0" class="active" aria-current="true" aria-label="Ir a diapositiva 1"></button><button type="button" data-bs-target="#hero-carousel" data-bs-slide-to="1" aria-label="Ir a diapositiva 2"></button><button type="button" data-bs-target="#hero-carousel" data-bs-slide-to="2" aria-label="Ir a diapositiva 3"></button></div>
           <button class="carousel-control-next" type="button" data-bs-target="#hero-carousel" data-bs-slide="next" aria-label="Siguiente"><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
-          <button class="hero-play" type="button" aria-label="Reproducir carrusel" title="Reproducir carrusel"><i class="bi bi-play-fill" aria-hidden="true"></i></button>
+          <button class="hero-rotation" type="button" aria-label="Pausar movimiento" title="Pausar movimiento"><i class="bi bi-pause-fill" aria-hidden="true"></i></button>
+          <button class="hero-play" type="button" aria-label="Ver presentación de Listo en Línea" title="Ver presentación de Listo en Línea" aria-controls="hero-film" aria-expanded="false"><i class="bi bi-play-fill" aria-hidden="true"></i><span>Ver presentación</span></button>
+        </div>
+      </div>
+          <div id="hero-film" class="hero-film" role="region" aria-label="Presentación de Listo en Línea" hidden>
+        <div class="hero-film-inner">
+          <video class="hero-film-video" playsinline preload="none" controls hidden aria-label="Video institucional de Listo en Línea"></video>
+          <div class="hero-reel" aria-label="Presentación gráfica de Listo en Línea">
+            <div class="reel-brand"><span class="reel-logo">LISTO EN LÍNEA</span><span>TECNOLOGÍA QUE CONECTA</span></div>
+            <div class="reel-stage">
+              <div class="reel-scene" data-reel-scene="0"><span>01 / SOFTWARE A MEDIDA</span><h2>Tu negocio.<br>Tu manera de crecer.</h2><p>Sistemas diseñados alrededor de tu operación.</p><div class="reel-graphic reel-graphic-dashboard" aria-hidden="true"><div class="reel-mini-window"><div></div><div class="reel-mini-kpis"><i></i><i></i><i></i></div><svg viewBox="0 0 280 100"><path d="M4 80 40 57 76 68 112 40 148 52 184 22 220 35 276 5" fill="none" stroke="#83dfdf" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg></div></div></div>
+              <div class="reel-scene" data-reel-scene="1" hidden><span>02 / AUTOMATIZACIÓN E IA</span><h2>Menos tareas.<br>Más posibilidades.</h2><p>Conectamos procesos, datos y atención a clientes.</p><div class="reel-graphic reel-graphic-flow" aria-hidden="true"><i class="bi bi-diagram-3"></i><i class="bi bi-stars"></i><i class="bi bi-graph-up-arrow"></i></div></div>
+              <div class="reel-scene" data-reel-scene="2" hidden><span>03 / SOLUCIONES REALES</span><h2>De la idea<br>a la operación.</h2><p>Salud, fraccionamientos, comercio y empresas.</p><div class="reel-graphic reel-graphic-sectors" aria-hidden="true"><i class="bi bi-heart-pulse"></i><i class="bi bi-buildings"></i><i class="bi bi-bag-check"></i><i class="bi bi-laptop"></i></div></div>
+              <div class="reel-scene" data-reel-scene="3" hidden><span>04 / CONSTRUYAMOS JUNTOS</span><h2>Listo para<br>el siguiente paso.</h2><p>Explora nuestros demos y cuéntanos qué necesitas.</p><a href="#contact" class="reel-cta">Hablemos de tu proyecto <i class="bi bi-arrow-right" aria-hidden="true"></i></a></div>
+            </div>
+            <div class="reel-progress" role="progressbar" aria-label="Progreso de la presentación" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span></span></div>
+          </div>
+          <div class="hero-film-controls"><span data-film-label>Presentación animada · Listo en Línea</span><button type="button" data-film-toggle aria-label="Pausar presentación"><i class="bi bi-pause-fill" aria-hidden="true"></i></button><button type="button" data-film-close aria-label="Cerrar presentación"><i class="bi bi-x-lg" aria-hidden="true"></i></button></div>
         </div>
       </div>
     </section>
@@ -1005,7 +1021,7 @@
   </footer>
 
   <aside id="studio-guide" class="studio-guide" data-studio-guide hidden aria-label="Guía de Listo en Línea">
-    <div class="studio-guide-top"><span class="studio-guide-avatar" aria-hidden="true"><i class="bi bi-soundwave"></i></span><div><strong>Guía Listo en Línea</strong><small>Recorrido por voz · opcional</small></div><button class="studio-guide-mute" type="button" aria-label="Activar voz" aria-pressed="false"><i class="bi bi-volume-mute" aria-hidden="true"></i></button><button class="studio-guide-close" type="button" aria-label="Cerrar guía"><i class="bi bi-x-lg" aria-hidden="true"></i></button></div>
+    <div class="studio-guide-top"><span class="studio-guide-avatar" aria-hidden="true"><i class="bi bi-soundwave"></i></span><div><strong>Guía Listo en Línea</strong><small>Recorrido por voz sintética · opcional</small></div><button class="studio-guide-mute" type="button" aria-label="Activar voz" aria-pressed="false"><i class="bi bi-volume-mute" aria-hidden="true"></i></button><button class="studio-guide-close" type="button" aria-label="Cerrar guía"><i class="bi bi-x-lg" aria-hidden="true"></i></button></div>
     <div class="studio-guide-body"><div class="studio-guide-progress"><span data-guide-step>01 / 04</span><span data-guide-topic>Bienvenida</span></div><h2 data-guide-title>Conoce lo que podemos construir contigo.</h2><p data-guide-text aria-live="polite">Somos Listo en Línea. Creamos tecnología adaptada a tu negocio, desde sistemas de gestión hasta automatización e inteligencia artificial.</p><p class="studio-guide-voice-note" data-guide-note>Activa la voz si prefieres escuchar el recorrido.</p><a class="studio-guide-link" href="#explore">Explorar soluciones <i class="bi bi-arrow-right" aria-hidden="true"></i></a><div class="studio-guide-nav"><button type="button" data-guide-prev disabled aria-label="Paso anterior"><i class="bi bi-chevron-left" aria-hidden="true"></i> Anterior</button><button type="button" data-guide-next>Siguiente <i class="bi bi-chevron-right" aria-hidden="true"></i></button></div></div>
   </aside>
   <button class="studio-guide-launcher studio-guide-open" type="button" hidden aria-expanded="false" aria-controls="studio-guide"><i class="bi bi-headphones" aria-hidden="true"></i><span>Guía por voz</span></button>
@@ -1026,8 +1042,8 @@
   <script src="assets/js/growth-assistant.js?v=2" data-api="https://growth.listoenlinea.host/index.php" defer></script>
 
   <!-- Main JS File -->
-  <script src="assets/js/main.js?v=3" defer></script>
-  <script src="assets/js/studio-experience.js?v=1" defer></script>
+  <script src="assets/js/main.js?v=4" defer></script>
+  <script src="assets/js/studio-experience.js?v=2" defer></script>
 
   <script>
     document.addEventListener("DOMContentLoaded", () => {

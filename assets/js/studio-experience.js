@@ -5,36 +5,144 @@
   const panel = document.querySelector('[data-studio-guide]');
   if (!hero || !consoleBar || !panel) return;
   const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
-  const power = consoleBar.querySelector('.studio-power');
-  const status = consoleBar.querySelector('[data-studio-status]');
-  const visual = () => hero.querySelector('.carousel-item.active .hero-visual');
-  let powered = true;
-  let effectTimer;
-  function animateScreen(on) {
-    clearTimeout(effectTimer);
-    hero.querySelectorAll('.hero-visual').forEach(el => el.classList.remove('studio-power-on', 'studio-power-off'));
-    const el = visual();
-    if (!el || motion.matches) return;
-    // Restart only when the user operates the switch, not on every scroll.
-    void el.offsetWidth;
-    el.classList.add(on ? 'studio-power-on' : 'studio-power-off');
-    effectTimer = setTimeout(() => el.classList.remove('studio-power-on', 'studio-power-off'), on ? 640 : 380);
+  const section = hero.closest('#hero');
+  const rotation = hero.querySelector('.hero-rotation');
+  const trigger = hero.querySelector('.hero-play');
+  const film = section.querySelector('#hero-film');
+  const video = film.querySelector('video');
+  const reel = film.querySelector('.hero-reel');
+  const toggle = film.querySelector('[data-film-toggle]');
+  const filmClose = film.querySelector('[data-film-close]');
+  const scenes = [...reel.querySelectorAll('[data-reel-scene]')];
+  const progress = reel.querySelector('.reel-progress');
+  const carousel = window.bootstrap?.Carousel.getOrCreateInstance(hero, {ride:false,pause:false,interval:8000});
+  let inView = true, hovered = false, focused = false, userPaused = false;
+  let filmOpen = false, filmPaused = false, elapsed = 0, last = 0, frame = 0, mediaGeneration = 0, sceneIndex = -1;
+  const reelLength = 24000;
+  function syncMotion() {
+    const allowed = inView && !document.hidden && !filmOpen && !userPaused && !motion.matches;
+    section.classList.toggle('le-motion-live', allowed);
+    if (allowed && !hovered && !focused) carousel?.cycle(); else carousel?.pause();
+    rotation.setAttribute('aria-label', userPaused ? 'Reanudar movimiento' : 'Pausar movimiento');
+    rotation.title = rotation.getAttribute('aria-label');
+    rotation.firstElementChild.className = userPaused ? 'bi bi-play-fill' : 'bi bi-pause-fill';
   }
-  power.addEventListener('click', () => {
-    powered = !powered;
-    hero.classList.toggle('studio-screen-off', !powered);
-    power.setAttribute('aria-pressed', String(powered));
-    power.setAttribute('aria-label', powered ? 'Apagar visualización' : 'Encender visualización');
-    power.querySelector('span').textContent = powered ? 'Apagar pantalla' : 'Encender pantalla';
-    status.textContent = powered ? 'Visualización activa' : 'Visualización en reposo';
-    animateScreen(powered);
+  // Only annotate small SVG primitives, not transformed parent groups.
+  hero.querySelectorAll('.hero-art').forEach(svg => {
+    [...svg.querySelectorAll('rect')].filter(r => Number(r.getAttribute('height')) <= 12 && Number(r.getAttribute('width')) >= 20 && Number(r.getAttribute('width')) <= 72).slice(0,9).forEach((r,i) => {
+      r.classList.add('le-kpi-motion'); r.style.setProperty('--le-delay', (-i*.38)+'s');
+    });
+    [...svg.querySelectorAll('circle')].filter(r=>Number(r.getAttribute('r'))>=3&&Number(r.getAttribute('r'))<=5).slice(-3).forEach(r=>r.classList.add('le-dot-motion'));
   });
-  hero.addEventListener('slid.bs.carousel', () => {
-    clearTimeout(effectTimer);
-    hero.querySelectorAll('.hero-visual').forEach(el => el.classList.remove('studio-power-on', 'studio-power-off'));
+  rotation.addEventListener('click',()=>{userPaused=!userPaused;syncMotion();});
+  hero.addEventListener('pointerenter',()=>{hovered=true;syncMotion();});
+  hero.addEventListener('pointerleave',()=>{hovered=false;syncMotion();});
+  hero.addEventListener('focusin',()=>{focused=true;syncMotion();});
+  hero.addEventListener('focusout',()=>{requestAnimationFrame(()=>{focused=hero.contains(document.activeElement);syncMotion();});});
+  motion.addEventListener('change',()=>{document.querySelector('.le-tv-boot')?.remove();syncMotion();});
+  if ('IntersectionObserver' in window) {
+    new IntersectionObserver(entries=>{
+      inView=entries[0].isIntersecting;
+      if(!inView&&filmOpen) pauseFilm();
+      syncMotion();
+    },{threshold:.12}).observe(section);
+  }
+  if (!motion.matches && !location.hash && window.scrollY < 40) {
+    const boot = document.createElement('div');
+    boot.className = 'le-tv-boot'; boot.setAttribute('aria-hidden','true');
+    const line=document.createElement('span');line.className='le-tv-line';boot.append(line);
+    document.body.append(boot);
+    line.addEventListener('animationend',()=>boot.remove(),{once:true});
+    setTimeout(()=>boot.remove(),1000);
+  }
+  consoleBar.hidden=false;
+  syncMotion();
+  function syncFilmButton() {
+    film.classList.toggle('is-paused',filmPaused);
+    toggle.setAttribute('aria-label',filmPaused?'Reproducir presentación':'Pausar presentación');
+    toggle.firstElementChild.className=filmPaused?'bi bi-play-fill':'bi bi-pause-fill';
+  }
+  function stopFrame(){cancelAnimationFrame(frame);frame=0;last=0;}
+  function drawReel() {
+    const index=Math.min(scenes.length-1,Math.floor(elapsed/(reelLength/scenes.length)));
+    if(index!==sceneIndex){sceneIndex=index;scenes.forEach((s,i)=>s.hidden=i!==index);}
+    const fraction=Math.min(1,elapsed/reelLength);
+    progress.firstElementChild.style.transform='scaleX('+fraction+')';
+    progress.setAttribute('aria-valuenow',String(Math.round(fraction*100)));
+  }
+  function tick(now){
+    frame=0;
+    if(!filmOpen||filmPaused||!video.hidden)return;
+    if(last)elapsed=Math.min(reelLength,elapsed+Math.min(100,now-last));
+    last=now;drawReel();
+    if(elapsed>=reelLength){filmPaused=true;syncFilmButton();last=0;return;}
+    frame=requestAnimationFrame(tick);
+  }
+  function pauseFilm(){
+    filmPaused=true;stopFrame();video.pause();syncFilmButton();
+  }
+  function resumeFilm(){
+    if(!filmOpen)return;
+    filmPaused=false;
+    if(video.hidden){
+      if(elapsed>=reelLength){elapsed=0;drawReel();}
+      stopFrame();frame=requestAnimationFrame(tick);
+    }else{
+      if(video.ended)video.currentTime=0;
+      video.play().catch(()=>{if(filmOpen){filmPaused=true;syncFilmButton();}});
+    }
+    syncFilmButton();
+  }
+  // Optional same-origin media manifest. No network before an explicit media request.
+  let mediaConfig;
+  function getMedia(){
+    if(!mediaConfig)mediaConfig=fetch('assets/media/studio-media.json',{credentials:'same-origin'}).then(r=>r.ok?r.json():{}).catch(()=>({}));
+    return mediaConfig;
+  }
+  function safeMedia(value,kind){
+    if(typeof value!=='string')return '';
+    const name=value.startsWith('assets/media/')?value.slice(13):'';
+    const pattern=kind==='video'?/^[a-z0-9_-]+[.](mp4|webm)$/i:/^[a-z0-9_-]+[.](mp3|m4a|wav|ogg)$/i;
+    return pattern.test(name)?value:'';
+  }
+  function openFilm(){
+    if(filmOpen)return;
+    if(!panel.hidden)hide(false);
+    filmOpen=true;filmPaused=false;elapsed=0;sceneIndex=-1;
+    film.hidden=false;hero.inert=true;trigger.setAttribute('aria-expanded','true');
+    reel.hidden=false;video.hidden=true;film.classList.remove('is-video');drawReel();
+    syncMotion();resumeFilm();filmClose.focus({preventScroll:true});
+    const token=++mediaGeneration;
+    getMedia().then(config=>{
+      const src=safeMedia(config?.video,'video');
+      if(!src||!filmOpen||token!==mediaGeneration)return;
+      stopFrame();video.src=src;video.hidden=false;reel.hidden=true;film.classList.add('is-video');
+      if(!filmPaused)resumeFilm();
+    });
+  }
+  function closeFilm(restoreFocus=true){
+    if(!filmOpen)return;
+    mediaGeneration++;pauseFilm();filmOpen=false;
+    video.removeAttribute('src');video.load();video.hidden=true;
+    film.hidden=true;film.classList.remove('is-video');hero.inert=false;trigger.setAttribute('aria-expanded','false');
+    if(restoreFocus)trigger.focus({preventScroll:true});
+    syncMotion();
+  }
+  trigger.addEventListener('click',openFilm);
+  filmClose.addEventListener('click',()=>closeFilm());
+  toggle.addEventListener('click',()=>filmPaused?resumeFilm():pauseFilm());
+  film.addEventListener('keydown',e=>{if(e.key==='Escape'){e.stopPropagation();closeFilm();}});
+  film.querySelector('.reel-cta').addEventListener('click',()=>closeFilm(false));
+  video.addEventListener('error',()=>{
+    if(!filmOpen||video.hidden)return;
+    video.hidden=true;video.removeAttribute('src');video.load();reel.hidden=false;film.classList.remove('is-video');
+    if(!filmPaused)resumeFilm();
   });
-  consoleBar.hidden = false;
-  if (!motion.matches && hero.getBoundingClientRect().bottom > 0) animateScreen(true);
+  video.addEventListener('play',()=>{if(filmOpen&&!video.hidden){filmPaused=false;syncFilmButton();}});
+  video.addEventListener('pause',()=>{if(filmOpen&&!video.hidden){filmPaused=true;syncFilmButton();}});
+  video.addEventListener('ended',()=>{if(filmOpen){filmPaused=true;syncFilmButton();}});
+  document.addEventListener('visibilitychange',()=>{if(document.hidden&&filmOpen)pauseFilm();syncMotion();});
+  window.addEventListener('pagehide',()=>{if(filmOpen)closeFilm(false);});
 
   const steps = [
     {topic:'Bienvenida', title:'Conoce lo que podemos construir contigo.', text:'Somos Listo en Línea. Creamos tecnología adaptada a tu negocio, desde sistemas de gestión hasta automatización e inteligencia artificial.', link:'#explore', action:'Explorar soluciones'},
@@ -52,28 +160,53 @@
   const link = panel.querySelector('.studio-guide-link');
   const supported = 'speechSynthesis' in window && 'SpeechSynthesisUtterance' in window;
   const speech = supported ? window.speechSynthesis : null;
-  let current = 0, voiceOn = false, lastLauncher = floating, spoken = null, generation = 0;
+  speech?.getVoices();
+  let current = 0, voiceOn = false, lastLauncher = floating, spoken = null, generation = 0, guideAudio = null;
   function cancelVoice() {
     generation++;
     if (speech && spoken) speech.cancel();
     spoken = null;
+    if (guideAudio) {guideAudio.pause();guideAudio.removeAttribute('src');guideAudio.load();guideAudio=null;}
   }
   function syncVoice() {
     mute.setAttribute('aria-pressed', String(voiceOn));
     mute.setAttribute('aria-label', voiceOn ? 'Silenciar voz' : 'Activar voz');
     mute.firstElementChild.className = voiceOn ? 'bi bi-volume-up' : 'bi bi-volume-mute';
-    note.textContent = !supported ? 'La voz no está disponible en este navegador. Puedes leer todos los pasos.' : voiceOn ? 'Voz sintética del navegador activada.' : 'Activa la voz si prefieres escuchar el recorrido.';
+    note.textContent = voiceOn ? 'Narración sintética activada.' : 'Activa la voz si prefieres escuchar el recorrido.';
   }
   function speak() {
     cancelVoice();
-    if (!voiceOn || !speech || panel.hidden || document.hidden) return;
+    if (!voiceOn || panel.hidden || document.hidden) return;
     const version = generation;
     const step = steps[current];
+    getMedia().then(config=>{
+      if(version!==generation||!voiceOn||panel.hidden||document.hidden)return;
+      const src=safeMedia(config?.guide?.[current],'audio');
+      if(src){
+        const audio=new Audio(src);guideAudio=audio;
+        note.textContent='Narración generada por IA.';
+        let fallbackUsed=false;
+        const fallback=()=>{if(fallbackUsed||version!==generation)return;fallbackUsed=true;audio.pause();guideAudio=null;speakBrowser(step,version);};
+        audio.addEventListener('error',fallback,{once:true});
+        audio.play().catch(fallback);
+      }else speakBrowser(step,version);
+    });
+  }
+  function speakBrowser(step,version){
+    if(version!==generation||!voiceOn||panel.hidden||document.hidden)return;
+    if(!speech){voiceOn=false;syncVoice();note.textContent='No hay voz disponible. Puedes leer todos los pasos.';return;}
     const utterance = new SpeechSynthesisUtterance(step.title + ' ' + step.text);
-    utterance.lang = 'es-MX'; utterance.rate = .96; utterance.pitch = 1;
-    const voices = speech.getVoices();
-    const preferred = voices.find(v => v.lang.toLowerCase() === 'es-mx' && v.localService) || voices.find(v => v.lang.toLowerCase() === 'es-mx') || voices.find(v => v.lang.toLowerCase().startsWith('es') && v.localService) || voices.find(v => v.lang.toLowerCase().startsWith('es'));
-    if (preferred) utterance.voice = preferred;
+    utterance.lang='es-MX';utterance.rate=.93;utterance.pitch=.88;
+    const voices=speech.getVoices().filter(v=>/^es(?:-|$)/i.test(v.lang));
+    const rank=v=>{
+      const name=v.name||'';
+      const male=/jorge|diego|raul|raúl|pablo|alvaro|álvaro|carlos|andres|andrés|alejandro|miguel|juan|daniel|enrique|rodrigo|gonzalo|male|masculin/i.test(name);
+      const quality=/natural|neural|premium|enhanced/i.test(name);
+      return (male?100:0)+(quality?35:0)+(/^es-MX$/i.test(v.lang)?30:/^es-US$/i.test(v.lang)?18:0)+(v.localService?4:0);
+    };
+    const preferred=voices.sort((a,b)=>rank(b)-rank(a))[0];
+    if(preferred){utterance.voice=preferred;utterance.lang=preferred.lang;}
+    note.textContent='Voz sintética del dispositivo; la calidad depende del navegador.';
     utterance.onend = () => { if (version === generation) spoken = null; };
     utterance.onerror = () => {
       if (version !== generation) return;
@@ -104,13 +237,14 @@
     if (restoreFocus) (lastLauncher?.isConnected ? lastLauncher : floating).focus({preventScroll:true});
   }
   function show(event) {
+    if(filmOpen)closeFilm(false);
     lastLauncher = event.currentTarget;
     panel.hidden = false; floating.hidden = true;
     launchers.forEach(el => el.setAttribute('aria-expanded','true'));
     render(); close.focus({preventScroll:true});
   }
   launchers.forEach(el => el.addEventListener('click', show));
-  mute.disabled = !supported;
+  mute.disabled = false;
   mute.addEventListener('click', () => { voiceOn = !voiceOn; syncVoice(); if (voiceOn) speak(); else cancelVoice(); });
   close.addEventListener('click', () => hide());
   prev.addEventListener('click', () => { if (current > 0) { current--; render(); speak(); } });
@@ -118,7 +252,7 @@
   link.addEventListener('click', () => hide(false));
   panel.addEventListener('keydown', event => { if (event.key === 'Escape') { event.stopPropagation(); hide(); } });
   document.addEventListener('visibilitychange', () => { if (document.hidden) { cancelVoice(); voiceOn = false; syncVoice(); } });
-  document.querySelector('#le-growth-launcher')?.addEventListener('click', () => { if (!panel.hidden) hide(false); });
+  document.querySelector('#le-growth-launcher')?.addEventListener('click', () => { if (!panel.hidden) hide(false); if(filmOpen)closeFilm(false); });
   window.addEventListener('pagehide', cancelVoice);
   floating.hidden = false;
   render();
