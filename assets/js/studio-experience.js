@@ -258,3 +258,76 @@
   floating.hidden = false;
   render();
 })();
+
+/* Homepage-only mobile layout enhancements. The real project links remain native. */
+(() => {
+  'use strict';
+  if (!document.body.classList.contains('index-page')) return;
+  const mobile = matchMedia('(max-width: 767.98px)');
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+  const header=document.getElementById('header');
+  const hero=document.getElementById('hero');
+  const syncHeader=()=>hero?.style.setProperty('--le-header-height',Math.ceil(header?.getBoundingClientRect().height||76)+'px');
+  syncHeader();
+  if(header && 'ResizeObserver' in window) new ResizeObserver(syncHeader).observe(header);
+  else window.addEventListener('resize',syncHeader,{passive:true});
+  const plans=[...document.querySelectorAll('#pricing .plan-disclosure')];
+  const initialFaq=document.querySelector('#faq .commercial-question[open]');
+  function layout(){
+    plans.forEach(d=>d.open=!mobile.matches);
+    if(mobile.matches && initialFaq) initialFaq.open=false;
+  }
+  layout();
+  mobile.addEventListener('change',layout);
+  const rail=document.getElementById('project-rail');
+  const toggle=document.querySelector('.project-rail-toggle');
+  if(!rail||!toggle)return;
+  let visible=false,paused=false,holding=false,focus=false,hover=false;
+  let frame=0,last=0,direction=1,position=0,resumeAt=0;
+  function stop(){
+    if(frame)cancelAnimationFrame(frame);
+    frame=0;last=0;rail.classList.remove('is-auto');
+  }
+  function allowed(){return mobile.matches&&!reduced.matches&&!document.hidden&&visible&&!paused&&!holding&&!focus&&!hover;}
+  function tick(now){
+    frame=0;
+    if(!allowed()){stop();return;}
+    if(now<resumeAt){last=0;frame=requestAnimationFrame(tick);return;}
+    const max=rail.scrollWidth-rail.clientWidth;
+    if(max<=1){stop();return;}
+    if(!last){position=rail.scrollLeft;last=now;}
+    position+=direction*Math.min(now-last,50)*.026;last=now;
+    if(position>=max||position<=0){
+      position=Math.max(0,Math.min(max,position));
+      direction=position===0?1:-1;
+      resumeAt=now+700;last=0;
+    }
+    rail.classList.add('is-auto');
+    rail.scrollLeft=position;
+    frame=requestAnimationFrame(tick);
+  }
+  function sync(){if(!allowed()){stop();return;}if(!frame){position=rail.scrollLeft;frame=requestAnimationFrame(tick);}}
+  function afterGesture(){holding=false;resumeAt=performance.now()+3200;sync();}
+  rail.addEventListener('pointerdown',()=>{holding=true;stop();},{passive:true});
+  window.addEventListener('pointerup',()=>{if(holding)afterGesture();},{passive:true});
+  window.addEventListener('pointercancel',()=>{if(holding)afterGesture();},{passive:true});
+  // Native mobile momentum scroll is not overridden; restart only after the last scroll.
+  rail.addEventListener('scroll',()=>{if(!rail.classList.contains('is-auto'))resumeAt=performance.now()+3200;},{passive:true});
+  rail.addEventListener('wheel',()=>{stop();resumeAt=performance.now()+3200;sync();},{passive:true});
+  rail.addEventListener('pointerenter',e=>{if(e.pointerType==='mouse'){hover=true;sync();}});
+  rail.addEventListener('pointerleave',()=>{hover=false;sync();});
+  rail.addEventListener('focusin',()=>{focus=true;sync();});
+  rail.addEventListener('focusout',()=>requestAnimationFrame(()=>{focus=rail.contains(document.activeElement);sync();}));
+  toggle.addEventListener('click',()=>{
+    paused=!paused;
+    toggle.setAttribute('aria-pressed',String(paused));
+    toggle.setAttribute('aria-label',paused?'Reanudar proyectos':'Pausar proyectos');
+    toggle.firstElementChild.className=paused?'bi bi-play-fill':'bi bi-pause-fill';
+    resumeAt=0;sync();
+  });
+  mobile.addEventListener('change',sync);
+  reduced.addEventListener('change',sync);
+  document.addEventListener('visibilitychange',sync);
+  if('IntersectionObserver' in window)new IntersectionObserver(entries=>{visible=entries[0].isIntersecting;sync();},{threshold:.25}).observe(rail);
+  // Without IntersectionObserver, leave the manually scrollable rail still.
+})();
