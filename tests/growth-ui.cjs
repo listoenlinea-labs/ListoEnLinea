@@ -55,6 +55,29 @@ const { chromium } = require('playwright');
       await page.waitForFunction(()=>!document.querySelector('.le-tv-boot'));
       await page.mouse.move(0,0);
       await page.waitForFunction(()=>document.querySelector('#hero').classList.contains('le-motion-live'));
+      // The next section meets the hero directly; only a small intentional inset remains.
+      const seam = await page.evaluate(()=>{
+        const h=document.querySelector('#hero'), e=document.querySelector('#explore');
+        return {gap:e.getBoundingClientRect().top-h.getBoundingClientRect().bottom,
+          inset:e.querySelector('.container').getBoundingClientRect().top-e.getBoundingClientRect().top};
+      });
+      assert(Math.abs(seam.gap)<2 && seam.inset>=0 && seam.inset<=12,'no blank strip after hero');
+      const lights=hero.locator('.hero-light-track');
+      assert.equal(await lights.count(),12);
+      assert.equal(await hero.locator('.hero-light-rain').getAttribute('aria-hidden'),'true');
+      assert.equal(await hero.locator('.hero-light-rain').evaluate(e=>getComputedStyle(e).pointerEvents),'none');
+      assert.equal(await lights.first().evaluate(e=>getComputedStyle(e).animationName),'le-light-rain-fall');
+      assert.equal(await hero.locator('.hero-slide--1 .hero-chart-line').evaluate(e=>getComputedStyle(e).animationName),'le-live-trace');
+      for(const selector of ['.hero-copy h2','.hero-copy p','.hero-actions','.hero-visual','.hero-art']){
+        const style=await hero.locator('.carousel-item.active '+selector).evaluate(e=>({animation:getComputedStyle(e).animationName,transform:getComputedStyle(e).transform}));
+        assert.equal(style.animation,'none','no exterior entrance animation on '+selector);
+        assert.equal(style.transform,'none','no exterior movement on '+selector);
+      }
+      if(width>=1200){
+        await hero.locator('.carousel-item.active .hero-visual').hover();
+        assert.equal(await lights.first().evaluate(e=>getComputedStyle(e).animationName),'le-light-rain-fall','decorative motion remains visible on pointer hover');
+        await page.mouse.move(0,0);
+      }
       if(width===1440){
         await page.mouse.move(0,0);
         await hero.locator('.hero-slide--2.active').waitFor({state:'visible',timeout:12000});
@@ -102,6 +125,7 @@ const { chromium } = require('playwright');
       await page.emulateMedia({reducedMotion:'reduce'});
       assert.equal(await hero.locator('.carousel-item.active .hero-visual').evaluate(e=>getComputedStyle(e).animationName),'none');
       assert(await play.isVisible(),'presentation remains usable in reduced motion');
+      assert.equal(await lights.first().evaluate(e=>getComputedStyle(e).animationName),'none','reduced motion stops light rain');
       assert.equal(await hero.locator('.hero-rotation').count(),0);
       assert.equal(heroPhotoRequests.length,0);
       const gap=await page.evaluate(()=>document.querySelector('#portfolio > .section-title').getBoundingClientRect().top-document.querySelector('#explore .studio-proof').getBoundingClientRect().bottom);
