@@ -750,3 +750,83 @@
  .index-page .studio-guide-launcher,.index-page .studio-guide,.index-page .scroll-top {bottom:calc(24px + env(safe-area-inset-bottom,0px));}
  .index-page .studio-guide {max-height:calc(100dvh - 124px - env(safe-area-inset-bottom,0px));}
 }
+
+
+/* Illustrated cards: each story runs only while its own card is hovered.
+   The original SVG is the static fallback for touch, keyboard and reduced motion. */
+.index-page :is(.solution-card,.thinking-card) .le-art-overlay {opacity:0;pointer-events:none;}
+.index-page :is(.solution-card,.thinking-card) .le-art-phone {transform-box:fill-box;transform-origin:center;}
+.index-page :is(.solution-card,.thinking-card) .le-art-bar {transform-box:fill-box;transform-origin:center bottom;}
+.index-page :is(.solution-card,.thinking-card) .le-art-pencil {transform-box:fill-box;transform-origin:center;}
+@media (hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference) {
+  .index-page #portfolio .solution-card:hover,.index-page #recent-posts .thinking-card:hover {transform:none;border-color:#b4d9e5;box-shadow:0 10px 24px #203d5010;}
+  .index-page :is(.solution-card,.thinking-card):hover .le-art-overlay {opacity:1;}
+  /* Website -> phone: a data packet travels along a connection, then the phone refreshes. */
+  .index-page .solution-card--web:hover .le-art-link {animation:le-art-link 3s ease-in-out infinite;}
+  .index-page .solution-card--web:hover .le-art-packet {animation:le-art-transfer 3s ease-in-out infinite;}
+  .index-page .solution-card--web:hover .le-art-source {animation:le-art-source 3s ease-in-out infinite;}
+  .index-page :is(.solution-card--web,.thinking-card--focus):hover .le-art-refresh {animation:le-art-refresh 3s ease-in-out infinite;}
+  /* Notifications: small alternating vibrations, message highlight and ring marks, without audio. */
+  .index-page .solution-card--mobile:hover .le-art-phone {animation:le-art-vibrate 3.2s ease-in-out infinite;}
+  .index-page .solution-card--mobile:hover .le-art-phone--second {animation-delay:.25s;}
+  .index-page .solution-card--mobile:hover .le-art-ring {animation:le-art-rings 3.2s ease-in-out infinite;}
+  .index-page .solution-card--mobile:hover .le-art-notification {animation:le-art-notification 3.2s ease-in-out infinite;}
+  .index-page .solution-card--mobile:hover .le-art-message {animation:le-art-message 3.2s ease-in-out infinite;}
+  /* Internal system: sequential inventory sweep and updated status. */
+  .index-page .solution-card--systems:hover .le-art-scan-row {animation:le-art-scan 3.2s ease-in-out infinite;}
+  .index-page .solution-card--systems:hover .le-art-status {animation:le-art-status 3.2s ease-in-out infinite;animation-delay:calc(var(--le-art-order,0) * .18s);}
+  .index-page .solution-card--systems .le-art-status[y="135"] {--le-art-order:1;}
+  .index-page .solution-card--systems .le-art-status[y="149"] {--le-art-order:2;}
+  .index-page .solution-card--systems .le-art-status[y="163"] {--le-art-order:3;}
+  .index-page .solution-card--systems:hover .le-art-confirm {animation:le-art-confirm 3.2s ease-in-out infinite;}
+  /* Workflow: illuminate the first and second branches, then the completed task. */
+  .index-page :is(.solution-card--automation,.thinking-card--trust):hover .le-art-flow {animation:le-art-flow 3.4s ease-in-out infinite;}
+  .index-page .solution-card--automation:hover .le-art-flow--two {animation-name:le-art-flow-second;}
+  .index-page :is(.solution-card--automation,.thinking-card--trust):hover .le-art-complete {animation:le-art-complete 3.4s ease-in-out infinite;}
+  .index-page .solution-card--automation:hover .le-art-confirm--flow {animation:le-art-confirm 3.4s ease-in-out infinite;}
+  /* Analytics and growth: redraw the rising line and progressively grow bars/donut. */
+  .index-page :is(.solution-card--analytics,.thinking-card--growth):hover .le-art-chart {animation:le-art-chart 3.5s ease-in-out infinite;}
+  .index-page .solution-card--analytics:hover .le-art-area {animation:le-art-area 3.5s ease-in-out infinite;}
+  .index-page :is(.solution-card--analytics,.thinking-card--growth):hover .le-art-chart-end {animation:le-art-end 3.5s ease-in-out infinite;}
+  .index-page .solution-card--analytics:hover .le-art-donut {animation:le-art-donut 3.5s ease-in-out infinite;}
+  .index-page .solution-card--analytics .le-art-donut[stroke="#159db7"] {--le-art-dash:105 164;}
+  .index-page .solution-card--analytics .le-art-donut[stroke="#8298cf"] {--le-art-dash:39 164;}
+  .index-page .thinking-card--growth:hover .le-art-bar {animation:le-art-bar 3.5s ease-out infinite;animation-delay:calc(var(--le-art-order,0) * .08s);}
+  .index-page .thinking-card--growth .le-art-bar[x="97"] {--le-art-order:1;}
+  .index-page .thinking-card--growth .le-art-bar[x="140"] {--le-art-order:2;}
+  .index-page .thinking-card--growth .le-art-bar[x="183"] {--le-art-order:3;}
+  .index-page .thinking-card--growth .le-art-bar[x="226"] {--le-art-order:4;}
+  .index-page .thinking-card--growth .le-art-bar[x="269"] {--le-art-order:5;}
+  /* Consulting, focus and trust: checks appear in order; plans become actions. */
+  .index-page :is(.solution-card--consulting,.thinking-card--focus,.thinking-card--trust):hover .le-art-check {animation:le-art-check 3s ease-in-out infinite;animation-delay:calc(var(--le-art-order,0) * .22s);}
+  .index-page :is(.solution-card--consulting,.thinking-card--focus,.thinking-card--trust) .le-art-check:is([d^="m21 83"],[d^="m55 104"],[d^="m55 112"]) {--le-art-order:1;}
+  .index-page :is(.solution-card--consulting,.thinking-card--focus,.thinking-card--trust) .le-art-check:is([d^="m21 110"],[d^="m55 131"],[d^="m55 136"]) {--le-art-order:2;}
+  .index-page .solution-card--consulting:hover .le-art-task {animation:le-art-task 3s ease-in-out infinite;animation-delay:calc(var(--le-art-order,0) * .22s);}
+  .index-page .solution-card--consulting .le-art-task[y="61"] {--le-art-order:1;}
+  .index-page .solution-card--consulting .le-art-task[y="88"] {--le-art-order:2;}
+  .index-page .solution-card--consulting:hover .le-art-pencil {animation:le-art-pencil 3s ease-in-out infinite;}
+  .index-page .thinking-card--focus:hover .le-art-focus-packet {animation:le-art-focus-transfer 3s ease-in-out infinite;}
+}
+@keyframes le-art-link {0%,100%{opacity:0;stroke-dashoffset:0}12%,70%{opacity:.8}85%{opacity:0;stroke-dashoffset:-25}}
+@keyframes le-art-transfer {0%,8%{opacity:0;transform:translate(0,0)}14%{opacity:1;transform:translate(0,0)}35%{opacity:1;transform:translate(85px,-9px)}55%{opacity:1;transform:translate(156px,-8px)}68%{opacity:1;transform:translate(200px,24px)}76%,100%{opacity:0;transform:translate(200px,24px)}}
+@keyframes le-art-source {0%,100%{opacity:1}12%,25%{opacity:.5}40%{opacity:1}}
+@keyframes le-art-refresh {0%,48%,100%{opacity:1}66%{opacity:.45}82%{opacity:1}}
+@keyframes le-art-vibrate {0%,18%,40%,100%{transform:translateX(0)}22%,30%{transform:translateX(-2px) rotate(-1deg)}26%,34%{transform:translateX(2px) rotate(1deg)}}
+@keyframes le-art-rings {0%,12%,48%,100%{opacity:0}23%,35%{opacity:.9}}
+@keyframes le-art-notification {0%,25%,100%{opacity:0}38%,82%{opacity:1}}
+@keyframes le-art-message {0%,30%,100%{fill:#d4edf3}48%,75%{fill:#a0ddda}}
+@keyframes le-art-scan {0%,8%,85%,100%{opacity:0;transform:translateY(0)}12%{opacity:.6;transform:translateY(0)}66%{opacity:.6;transform:translateY(42px)}76%{opacity:0;transform:translateY(42px)}}
+@keyframes le-art-status {0%,16%,100%{opacity:1}28%{opacity:.35}50%,80%{fill:#8bd7bd;opacity:1}}
+@keyframes le-art-confirm {0%,58%{stroke-dasharray:1;stroke-dashoffset:1;opacity:0}76%,90%{stroke-dasharray:1;stroke-dashoffset:0;opacity:1}100%{opacity:0}}
+@keyframes le-art-flow {0%,8%{stroke-dasharray:1;stroke-dashoffset:1;opacity:0}12%{opacity:1}40%,75%{stroke-dasharray:1;stroke-dashoffset:0;opacity:1}100%{opacity:0}}
+@keyframes le-art-flow-second {0%,34%{stroke-dasharray:1;stroke-dashoffset:1;opacity:0}38%{opacity:1}65%,83%{stroke-dasharray:1;stroke-dashoffset:0;opacity:1}100%{opacity:0}}
+@keyframes le-art-complete {0%,60%,100%{opacity:0}75%,88%{opacity:1}}
+@keyframes le-art-chart {0%,5%{stroke-dasharray:1;stroke-dashoffset:1}65%,100%{stroke-dasharray:1;stroke-dashoffset:0}}
+@keyframes le-art-area {0%,5%{clip-path:inset(0 100% 0 0)}65%,100%{clip-path:inset(0 0 0 0)}}
+@keyframes le-art-end {0%,54%{opacity:0}68%,100%{opacity:1}}
+@keyframes le-art-donut {0%,8%{stroke-dasharray:0 164}70%,100%{stroke-dasharray:var(--le-art-dash)}}
+@keyframes le-art-bar {0%,5%{transform:scaleY(.08)}55%,100%{transform:scaleY(1)}}
+@keyframes le-art-check {0%,9%{opacity:.2}32%,100%{opacity:1}}
+@keyframes le-art-task {0%,35%,100%{fill:#3b6576}56%,82%{fill:#457e79}}
+@keyframes le-art-pencil {0%,38%,100%{transform:translate(0,0)}52%{transform:translate(-7px,-8px) rotate(-3deg)}68%{transform:translate(-3px,-5px) rotate(2deg)}80%{transform:translate(0,0)}}
+@keyframes le-art-focus-transfer {0%,30%{opacity:0;transform:translateX(0)}38%{opacity:1;transform:translateX(0)}58%{opacity:1;transform:translateX(36px)}70%,100%{opacity:0;transform:translateX(36px)}}
