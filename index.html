@@ -34,7 +34,7 @@
   <link href="assets/css/main.css" rel="stylesheet">
   <link href="assets/css/project-demos.css?v=7" rel="stylesheet">
   <link rel="stylesheet" href="assets/css/growth-assistant.css?v=2">
-  <link rel="stylesheet" href="assets/css/studio-experience.css?v=9">
+  <link rel="stylesheet" href="assets/css/studio-experience.css?v=10">
 </head>
 
 <body class="index-page">
@@ -513,42 +513,43 @@
           </div>
 
           <div class="col-lg-6" data-le-reveal data-le-motion="visual">
-            <div class="ai-demo-preview-card">
-              <div class="ai-demo-chat-top">
-                <span></span>
-                <span></span>
-                <span></span>
-              </div>
-
-              <div class="ai-demo-message user">
-                Tengo una tienda de ropa y quiero ver ventas mensuales, productos más vendidos e inventario bajo.
-              </div>
-
-              <div class="ai-demo-message bot">
-                Listo. Puedo generar una demo con KPIs, tabla de productos, gráfica de ventas y recomendación de compra.
-              </div>
-
-              <div class="ai-demo-mini-kpis">
-                <div>
-                  <small>Ventas</small>
-                  <strong>$48,500</strong>
+            <div class="ai-demo-preview-card ai-demo-refined" aria-label="Ejemplo ilustrativo de conversación y análisis de ventas">
+              <div class="ai-demo-chat">
+                <div class="ai-demo-chat-header">
+                  <span class="ai-demo-avatar"><img src="assets/img/logo_listo_white.png" alt="" width="42" height="42" loading="lazy" decoding="async"></span>
+                  <div><strong>Asistente Listo en Línea</strong><small><i class="bi bi-circle-fill" aria-hidden="true"></i> Asistente virtual · 24/7</small></div>
+                  <i class="bi bi-chat-dots" aria-hidden="true"></i>
                 </div>
-                <div>
-                  <small>Crecimiento</small>
-                  <strong>+12%</strong>
-                </div>
-                <div>
-                  <small>Inventario bajo</small>
-                  <strong>8</strong>
+                <div class="ai-demo-chat-body">
+                  <span class="ai-demo-chat-date">Ejemplo de conversación</span>
+                  <div class="ai-demo-message user">
+                    Tengo una tienda de ropa. ¿Puedo ver mis ventas, productos más vendidos e inventario bajo?
+                    <small class="ai-demo-time">10:30 <i class="bi bi-check2-all" aria-hidden="true"></i></small>
+                  </div>
+                  <div class="ai-demo-message bot">
+                    ¡Claro! Te muestro un resumen de ventas, crecimiento e inventario para ayudarte a decidir qué reabastecer.
+                    <small class="ai-demo-time">10:30</small>
+                  </div>
                 </div>
               </div>
-
-              <div class="ai-demo-bars">
-                <span style="height: 45%;"></span>
-                <span style="height: 72%;"></span>
-                <span style="height: 58%;"></span>
-                <span style="height: 88%;"></span>
-                <span style="height: 64%;"></span>
+              <div class="ai-demo-insights">
+                <div class="ai-demo-insights-heading"><strong>Resumen comercial</strong><span>Datos ilustrativos</span></div>
+                <div class="ai-demo-mini-kpis">
+                  <div><i class="bi bi-cash-stack" aria-hidden="true"></i><small>Ventas del mes</small><strong>$48,500</strong><span>MXN</span></div>
+                  <div><i class="bi bi-graph-up-arrow" aria-hidden="true"></i><small>Crecimiento</small><strong>+12%</strong><span>vs. mes anterior</span></div>
+                  <div><i class="bi bi-box-seam" aria-hidden="true"></i><small>Inventario bajo</small><strong>8</strong><span>Productos</span></div>
+                </div>
+                <figure class="ai-demo-chart">
+                  <figcaption><strong>Evolución de ventas</strong><span><i aria-hidden="true"></i> Miles de MXN</span></figcaption>
+                  <svg viewBox="0 0 340 150" role="img" aria-label="Ventas ilustrativas de enero a mayo: 25, 38, 31, 43 y 48.5 mil pesos">
+                    <defs><linearGradient id="le-demo-sales-fill" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#9ad9e4" stop-opacity=".85"/><stop offset="100%" stop-color="#e5f4f6" stop-opacity=".4"/></linearGradient></defs>
+                    <g fill="none" stroke="#e1e9ed" stroke-width="1"><path d="M36 14H328M36 64H328M36 114H328"/></g>
+                    <g fill="#58717e" font-size="10"><text x="3" y="18">50</text><text x="3" y="68">25</text><text x="10" y="118">0</text><text x="48" y="137" text-anchor="middle">Ene</text><text x="116" y="137" text-anchor="middle">Feb</text><text x="184" y="137" text-anchor="middle">Mar</text><text x="252" y="137" text-anchor="middle">Abr</text><text x="320" y="137" text-anchor="middle">May</text></g>
+                    <path d="M48 64 L116 38 L184 52 L252 28 L320 17 V114 H48Z" fill="url(#le-demo-sales-fill)"/>
+                    <path d="M48 64 L116 38 L184 52 L252 28 L320 17" fill="none" stroke="#087e9c" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
+                    <g fill="#fff" stroke="#087e9c" stroke-width="2"><circle cx="48" cy="64" r="3"/><circle cx="116" cy="38" r="3"/><circle cx="184" cy="52" r="3"/><circle cx="252" cy="28" r="3"/><circle cx="320" cy="17" r="4"/></g>
+                  </svg>
+                </figure>
               </div>
             </div>
           </div>
@@ -814,27 +815,27 @@
         <p class="plan-timeline-hint"><i class="bi bi-arrow-left-right" aria-hidden="true"></i> Desliza para conocer las tres etapas</p>
         <div class="commercial-grid plan-grid plan-timeline" role="region" aria-label="Etapas de colaboración" tabindex="0">
           <article class="commercial-plan">
-            <div class="plan-timeline-track" aria-hidden="true"><span>01</span></div>
+            <div class="plan-timeline-track" aria-hidden="true"><span></span></div>
             <div class="plan-top"><span class="commercial-icon"><i class="bi bi-compass" aria-hidden="true"></i></span></div>
-            <span class="commercial-eyebrow plan-step">01 · Descubrir</span>
+            <span class="commercial-eyebrow plan-step">Descubrir</span>
             <h3>Exploración</h3>
             <p class="plan-description">Ideal para entender tu negocio</p>
             <details class="plan-disclosure" open><summary>Qué incluye <i class="bi bi-chevron-down" aria-hidden="true"></i></summary><div class="plan-divider"></div><ul class="plan-features"><li><i class="bi bi-check-circle-fill" aria-hidden="true"></i><span>Consultoría inicial</span></li><li><i class="bi bi-check-circle-fill" aria-hidden="true"></i><span>Revisión de necesidades</span></li><li><i class="bi bi-check-circle-fill" aria-hidden="true"></i><span>Especificación funcional</span></li><li><i class="bi bi-check-circle-fill" aria-hidden="true"></i><span>Propuesta de solución</span></li></ul></details>
             <a class="commercial-action" href="#contact">Agenda tu visita <i class="bi bi-arrow-right" aria-hidden="true"></i></a>
           </article>
           <article class="commercial-plan commercial-plan--featured">
-            <div class="plan-timeline-track" aria-hidden="true"><span>02</span></div>
+            <div class="plan-timeline-track" aria-hidden="true"><span></span></div>
             <div class="plan-top"><span class="commercial-icon"><i class="bi bi-layers" aria-hidden="true"></i></span><span class="plan-recommendation">Recomendado</span></div>
-            <span class="commercial-eyebrow plan-step">02 · Construir</span>
+            <span class="commercial-eyebrow plan-step">Construir</span>
             <h3>Solución a la medida</h3>
             <p class="plan-description">Desarrollamos lo que tu negocio necesita</p>
             <details class="plan-disclosure" open><summary>Qué incluye <i class="bi bi-chevron-down" aria-hidden="true"></i></summary><div class="plan-divider"></div><ul class="plan-features"><li><i class="bi bi-check-circle-fill" aria-hidden="true"></i><span>Consultoría y levantamiento de requerimientos</span></li><li><i class="bi bi-check-circle-fill" aria-hidden="true"></i><span>Especificación funcional detallada</span></li><li><i class="bi bi-check-circle-fill" aria-hidden="true"></i><span>Diseño y validación contigo</span></li><li><i class="bi bi-check-circle-fill" aria-hidden="true"></i><span>Desarrollo web o móvil</span></li><li><i class="bi bi-check-circle-fill" aria-hidden="true"></i><span>Soporte durante todo el proyecto</span></li></ul></details>
             <a class="commercial-action commercial-action--primary" href="#contact">Solicitar propuesta <i class="bi bi-arrow-right" aria-hidden="true"></i></a>
           </article>
           <article class="commercial-plan">
-            <div class="plan-timeline-track" aria-hidden="true"><span>03</span></div>
+            <div class="plan-timeline-track" aria-hidden="true"><span></span></div>
             <div class="plan-top"><span class="commercial-icon"><i class="bi bi-graph-up-arrow" aria-hidden="true"></i></span></div>
-            <span class="commercial-eyebrow plan-step">03 · Evolucionar</span>
+            <span class="commercial-eyebrow plan-step">Evolucionar</span>
             <h3>Acompañamiento</h3>
             <p class="plan-description">Optimiza, automatiza y escala tu negocio</p>
             <details class="plan-disclosure" open><summary>Qué incluye <i class="bi bi-chevron-down" aria-hidden="true"></i></summary><div class="plan-divider"></div><ul class="plan-features"><li><i class="bi bi-check-circle-fill" aria-hidden="true"></i><span>Mejoras continuas</span></li><li><i class="bi bi-check-circle-fill" aria-hidden="true"></i><span>Soporte mensual</span></li><li><i class="bi bi-check-circle-fill" aria-hidden="true"></i><span>Optimización de procesos</span></li><li><i class="bi bi-check-circle-fill" aria-hidden="true"></i><span>Escalabilidad de la solución</span></li><li><i class="bi bi-check-circle-fill" aria-hidden="true"></i><span>Consultoría estratégica</span></li></ul></details>
