@@ -180,6 +180,31 @@ const { chromium } = require('playwright');
       }));
       assert.equal(layout.filter(r=>Math.abs(r.y-layout[0].y)<3).length,cols);
       for(const r of layout)assert(r.x>=-1&&r.right<=width+1&&r.scroll<=r.client+1,'Sector fuera de pantalla: '+width);
+      const dividers=await sectors.evaluateAll(nodes=>nodes.map(el=>({top:el.querySelector('.sector-specialties').getBoundingClientRect().top,cardTop:el.getBoundingClientRect().top})));
+      for(let i=0;i<dividers.length;i+=cols){
+        const row=dividers.slice(i,i+cols);
+        assert(Math.max(...row.map(r=>r.top))-Math.min(...row.map(r=>r.top))<2,'Sector divider alignment at '+width);
+      }
+      const preview=page.locator('#ai-demo-preview .ai-demo-refined');
+      assert.equal(await preview.locator('.ai-demo-mini-kpis>div').count(),3);
+      assert.equal(await preview.locator('.ai-demo-chart svg[role="img"]').count(),1);
+      assert(await preview.locator('.ai-demo-insights-heading').textContent().then(t=>t.includes('Datos ilustrativos')));
+      const demo=await preview.evaluate(el=>{
+        const card=el.getBoundingClientRect(),user=el.querySelector('.ai-demo-message.user').getBoundingClientRect(),bot=el.querySelector('.ai-demo-message.bot').getBoundingClientRect();
+        const kpis=[...el.querySelectorAll('.ai-demo-mini-kpis>div')].map(n=>({height:n.getBoundingClientRect().height,scroll:n.scrollWidth,client:n.clientWidth}));
+        return {fits:el.scrollWidth<=el.clientWidth+1,aligned:user.right>bot.right&&user.left>bot.left&&user.right<=card.right&&bot.left>=card.left,kpis};
+      });
+      assert(demo.fits&&demo.aligned,'Chat preview fits and messages use opposite sides');
+      assert(Math.max(...demo.kpis.map(k=>k.height))-Math.min(...demo.kpis.map(k=>k.height))<2,'KPI heights aligned');
+      assert(demo.kpis.every(k=>k.scroll<=k.client+1),'KPI text stays inside cards');
+      assert.equal(await page.locator('#pricing .plan-timeline-track span').allTextContents().then(t=>t.join('')),'','Timeline dots have no numbers');
+      assert.deepEqual(await page.locator('#pricing .plan-step').allTextContents(),['Descubrir','Construir','Evolucionar']);
+      if(width<768){
+        assert(await page.locator('#pricing .commercial-plan').evaluateAll(nodes=>nodes.every(n=>n.getBoundingClientRect().height<260)),'Collapsed plans remain compact');
+        for(const selector of ['.studio-guide-launcher','.scroll-top']){
+          assert(await page.locator(selector).evaluate(el=>parseFloat(getComputedStyle(el).bottom)>=24),'Mobile floating button respects bottom clearance');
+        }
+      }
       const features=await page.locator('#features .benefit-layout').evaluate(el=>({
         columns:getComputedStyle(el).gridTemplateColumns.split(' ').length,
         width:el.clientWidth,scroll:el.scrollWidth
