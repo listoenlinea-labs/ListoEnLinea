@@ -98,6 +98,51 @@ const { chromium } = require('playwright');
       console.log('PASS', width, 'px — six distinct service cards in', columns, 'columns');
     }
 
+    // Illustrated hover stories animate only inside the selected card.
+    const artCases = [
+      ['.solution-card--web','.le-art-packet','le-art-transfer'],
+      ['.solution-card--mobile','.le-art-phone--first','le-art-vibrate'],
+      ['.solution-card--systems','.le-art-scan-row','le-art-scan'],
+      ['.solution-card--automation','.le-art-flow--one','le-art-flow'],
+      ['.solution-card--analytics','.le-art-chart','le-art-chart'],
+      ['.solution-card--consulting','.le-art-pencil','le-art-pencil'],
+      ['.thinking-card--focus','.le-art-focus-packet','le-art-focus-transfer'],
+      ['.thinking-card--growth','.le-art-bar','le-art-bar'],
+      ['.thinking-card--trust','.le-art-flow--one','le-art-flow']
+    ];
+    const artPage=await browser.newPage({viewport:{width:1440,height:900},reducedMotion:'no-preference'});
+    try {
+      await artPage.goto('http://127.0.0.1:8765/index.html',{waitUntil:'domcontentloaded'});
+      await artPage.waitForFunction(()=>!document.querySelector('.le-tv-boot'));
+      for(const [selector,target,animation] of artCases){
+        const card=artPage.locator(selector), element=card.locator(target).first();
+        await card.scrollIntoViewIfNeeded();
+        await artPage.mouse.move(0,0);
+        assert.equal(await element.evaluate(e=>getComputedStyle(e).animationName),'none','Idle artwork: '+selector);
+        await card.hover();
+        await artPage.waitForFunction(({selector,target,animation})=>getComputedStyle(document.querySelector(selector+' '+target)).animationName===animation,{selector,target,animation});
+        assert.equal(await card.evaluate(e=>getComputedStyle(e).transform),'none','Whole card stays still: '+selector);
+        const active=await artPage.locator('.solution-card,.thinking-card').evaluateAll(cards=>cards.filter(c=>c.querySelector('svg')?.getAnimations({subtree:true}).some(a=>a.playState==='running')).length);
+        assert.equal(active,1,'Only hovered illustration animates');
+        await artPage.mouse.move(0,0);
+        assert.equal(await element.evaluate(e=>getComputedStyle(e).animationName),'none','Hover ends: '+selector);
+      }
+      await artPage.emulateMedia({reducedMotion:'reduce'});
+      for(const [selector,target] of artCases){
+        await artPage.locator(selector).hover();
+        assert.equal(await artPage.locator(selector+' '+target).first().evaluate(e=>getComputedStyle(e).animationName),'none','Reduced motion: '+selector);
+      }
+    } finally {await artPage.close();}
+    const touchPage=await browser.newPage({viewport:{width:390,height:844},hasTouch:true,isMobile:true,reducedMotion:'no-preference'});
+    try {
+      await touchPage.goto('http://127.0.0.1:8765/index.html',{waitUntil:'domcontentloaded'});
+      await touchPage.waitForFunction(()=>!document.querySelector('.le-tv-boot'));
+      await touchPage.locator('.solution-card--mobile').tap();
+      assert.equal(await touchPage.locator('.le-art-phone--first').evaluate(e=>getComputedStyle(e).animationName),'none','Touch keeps illustration static');
+      assert(await touchPage.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'No horizontal overflow on touch');
+    } finally {await touchPage.close();}
+    console.log('PASS — nine distinct hover stories, stationary cards, reduced motion and touch fallback');
+
     // Commercial plans, FAQ and values stay readable and usable on all screens.
     const plans = page.locator('#pricing .commercial-plan');
     const questions = page.locator('#faq .commercial-question');
