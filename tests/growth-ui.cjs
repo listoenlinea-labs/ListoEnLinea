@@ -2,10 +2,12 @@ const assert = require('node:assert/strict');
 const { chromium } = require('playwright');
 
 (async () => {
-  const browser = await chromium.launch({headless:true});
+  const browser = await chromium.launch({headless:true,executablePath:process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH||undefined});
   try {
     for (const [width,height] of [[1440,900],[1280,800],[390,844],[320,640]]) {
       const page = await browser.newPage({viewport:{width,height}});
+      // Exercise the built-in presentation independently of the configured video.
+      await page.route('**/assets/media/studio-media.json',r=>r.fulfill({json:{video:null,guide:[]}}));
       await page.addInitScript(()=>{
         window.__guideAudio = {spoken:[], cancelled:0};
         Object.defineProperty(window,'speechSynthesis',{configurable:true,value:{

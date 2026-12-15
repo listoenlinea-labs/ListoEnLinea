@@ -110,6 +110,7 @@
 .index-page #hero .hero-film {position:absolute;inset:0;z-index:7;display:grid;background:#142e40;color:#fff;}
 .index-page #hero .hero-film-inner {position:relative;min-width:0;min-height:0;display:grid;align-items:stretch;overflow:hidden;}
 .index-page #hero .hero-film-video {position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#0c1c29;}
+.index-page #hero .hero-film-status {position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:3;margin:0;padding:12px 20px;border-radius:12px;background:#0c1c29e6;color:#fff;font-size:16px;pointer-events:none;}
 .index-page #hero .hero-reel {position:relative;display:grid;grid-template-rows:auto 1fr auto;min-height:0;padding:clamp(17px,3vw,44px) clamp(18px,5vw,70px) 65px;overflow:hidden;background:radial-gradient(ellipse at 75% 40%,#2a6879 0%,transparent 55%),linear-gradient(135deg,#102638,#20475b);}
 .index-page #hero .reel-brand {display:flex;align-items:center;gap:14px;color:#b9e2e8;font-size:10px;letter-spacing:.12em;}
 .index-page #hero .reel-logo {color:white;font-size:clamp(12px,1.6vw,18px);font-weight:750;letter-spacing:.06em;}

@@ -1,5 +1,7 @@
 {
-  "video": null,
+  "video": "assets/media/presentacion-20261215-hd.mp4",
+  "video_mobile": "assets/media/presentacion-20261215-mobile.mp4",
+  "poster": "assets/media/presentacion-20261215-poster.webp",
   "guide": [
     null,
     null,
